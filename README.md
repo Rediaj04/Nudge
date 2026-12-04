@@ -5,10 +5,11 @@ Autoclicker de escritorio para Windows: ligero, portable y multi-idioma. Pensado
 ## Características
 
 - Intervalo configurable en horas, minutos, segundos y milisegundos.
-- Botón izquierdo, derecho o medio; clic simple o doble.
+- Botón izquierdo, derecho o medio; clic simple, doble o triple.
 - Repeticiones ilimitadas o limitadas a un número de clics.
-- Posición fija opcional, con captura del cursor en 3 segundos.
-- Atajo global **F6** para iniciar/detener, incluso con la ventana minimizada.
+- **Múltiples puntos de clic**: añade los que quieras y se recorren en orden. Sin puntos, hace clic donde esté el cursor.
+- **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso con la ventana minimizada.
+- **Tema claro u oscuro**, con detección automática del tema de Windows.
 - Se minimiza a la bandeja del sistema.
 - Recuerda la configuración entre sesiones.
 - Interfaz en 12 idiomas: español, inglés, chino, portugués (Brasil), francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi.
@@ -17,8 +18,10 @@ Autoclicker de escritorio para Windows: ligero, portable y multi-idioma. Pensado
 ## Uso
 
 1. Ajusta el intervalo y las opciones.
-2. Pulsa **INICIAR (F6)** o la tecla **F6** desde cualquier ventana.
-3. Pulsa **F6** de nuevo para detener.
+2. Para usar varios puntos: pulsa **Añadir (3 s)**, mueve el cursor al lugar deseado y espera la cuenta atrás. Repite para cada punto; se harán clic en orden.
+3. Cambia el atajo pulsando el botón del atajo y luego la combinación de teclas.
+4. Pulsa **INICIAR (F6)** o tu atajo desde cualquier ventana.
+5. Pulsa el atajo de nuevo para detener.
 
 ## Descarga
 
@@ -43,6 +46,8 @@ El ejecutable portable queda en `dist/Nudge.exe`.
 | `MainForm.cs` | Interfaz y lógica de la ventana |
 | `ClickerEngine.cs` | Hilo de clics con temporización estable |
 | `Native.cs` | `SendInput`, `RegisterHotKey` y cursor |
+| `Theme.cs` | Paletas del modo claro y oscuro |
+| `SelectorButton.cs` | Selectores desplegables temáticos |
 | `Localization.cs` | Carga de traducciones embebidas |
 | `Localization/*.json` | Cadenas por idioma |
 
