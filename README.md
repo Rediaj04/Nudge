@@ -1,33 +1,58 @@
 # Nudge
 
-Autoclicker de escritorio para Windows: ligero, portable y multi-idioma. Pensado para uso personal.
+Automatizador de escritorio para Windows: ligero, portable y multi-idioma. Pensado para uso personal.
+
+Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 
 ## Características
 
 - Intervalo configurable en horas, minutos, segundos y milisegundos.
-- Botón izquierdo, derecho o medio; clic simple, doble o triple.
+- Botón izquierdo, derecho o medio; clic simple, doble, triple o **mantener pulsado**.
 - Repeticiones ilimitadas o limitadas a un número de clics.
 - **Múltiples puntos de clic**: añade los que quieras y se recorren en orden. Sin puntos, hace clic donde esté el cursor.
-- **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso con la ventana minimizada.
+- **Grabador de macros**: graba ratón y teclado con hooks globales y las reproduce con velocidad y repeticiones.
+- **Clic por color**: elige una zona, un color y una tolerancia; hace clic cuando el color aparece.
+- **Perfiles**: guarda y carga configuraciones completas (clic, macro, color y puntos).
+- **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso minimizado.
 - **Tema claro u oscuro**, con detección automática del tema de Windows.
 - Se minimiza a la bandeja del sistema.
 - Recuerda la configuración entre sesiones.
-- Interfaz en 12 idiomas: español, inglés, chino, portugués (Brasil), francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi.
+- Interfaz multi-idioma (español, inglés, chino, portugués, francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi).
 - Un único `.exe` autocontenido: no requiere instalar .NET.
 
 ## Capturas
 
-| Modo claro | Modo oscuro |
+| Clic | Macros |
 | --- | --- |
-| ![Nudge en modo claro](docs/light.png) | ![Nudge en modo oscuro](docs/dark.png) |
+| ![Página de clic](docs/click.png) | ![Página de macros](docs/macros.png) |
+
+| Color | Perfiles |
+| --- | --- |
+| ![Página de color](docs/color.png) | ![Página de perfiles](docs/profiles.png) |
 
 ## Uso
 
-1. Ajusta el intervalo y las opciones.
-2. Para usar varios puntos: pulsa **Añadir (3 s)**, mueve el cursor al lugar deseado y espera la cuenta atrás. Repite para cada punto; se harán clic en orden.
-3. Cambia el atajo pulsando el botón del atajo y luego la combinación de teclas.
-4. Pulsa **INICIAR (F6)** o tu atajo desde cualquier ventana.
-5. Pulsa el atajo de nuevo para detener.
+### Clic
+1. Ajusta el intervalo, el botón y el tipo (simple, doble, triple o mantener).
+2. Para varios puntos: pulsa **Añadir (3 s)**, mueve el cursor y espera la cuenta atrás.
+3. Cambia el atajo pulsando el botón del atajo y luego la combinación.
+4. Pulsa **INICIAR** o el atajo global para empezar o detener.
+
+### Macros
+1. Pulsa **Grabar** y haz las acciones que quieras registrar.
+2. Pulsa **Detener** para terminar la grabación.
+3. Ajusta repeticiones y velocidad y pulsa **Reproducir**.
+
+### Color
+1. Elige la zona con **Seleccionar zona** (arrastra en pantalla) o **Pantalla completa**.
+2. Pulsa **Tomar color (3 s)** y coloca el cursor sobre el color objetivo.
+3. Ajusta la tolerancia y el intervalo de escaneo.
+4. Pulsa **INICIAR**; hará clic en la primera coincidencia.
+
+### Perfiles
+1. Configura lo que quieras guardar.
+2. Pulsa **Guardar actual** y ponle un nombre.
+3. Para recuperarlo, selecciónalo y pulsa **Cargar**.
 
 ## Descarga
 
@@ -49,9 +74,16 @@ El ejecutable portable queda en `dist/Nudge.exe`.
 
 | Archivo | Contenido |
 | --- | --- |
-| `MainForm.cs` | Interfaz y lógica de la ventana |
-| `ClickerEngine.cs` | Hilo de clics con temporización estable |
-| `Native.cs` | `SendInput`, `RegisterHotKey` y cursor |
+| `MainForm.cs` | Shell, barra lateral, ajustes e i18n |
+| `MainForm.Macros.cs` | Página de macros |
+| `MainForm.Color.cs` | Página de clic por color |
+| `MainForm.Profiles.cs` | Página de perfiles |
+| `ClickerEngine.cs` | Motor de clics (simple/doble/triple/hold y puntos) |
+| `MacroEngine.cs` | Hooks globales y reproducción de macros |
+| `ColorEngine.cs` | Captura y búsqueda de color en pantalla |
+| `RegionSelectorForm.cs` | Selector de zona a pantalla completa |
+| `Models.cs` | Ajustes, perfiles y diálogo de nombre |
+| `Native.cs` | `SendInput`, teclado, cursor y atajo global |
 | `Theme.cs` | Paletas del modo claro y oscuro |
 | `SelectorButton.cs` | Selectores desplegables temáticos |
 | `Localization.cs` | Carga de traducciones embebidas |
@@ -59,7 +91,7 @@ El ejecutable portable queda en `dist/Nudge.exe`.
 
 ## Alcance
 
-Nudge automatiza clics localmente. No incluye persistencia, ocultamiento ante antivirus ni evasión de anti-cheat. Úsalo solo donde esté permitido; en juegos en línea suele violar los términos del servicio.
+Nudge automatiza acciones localmente. No incluye ocultamiento ante antivirus ni evasión de anti-cheat. Úsalo solo donde esté permitido; en juegos en línea suele violar los términos del servicio.
 
 ## Licencia
 
