@@ -24,5 +24,16 @@
   "status.stopped": "Gestoppt · {0} Klicks",
   "hint": "F6 startet oder stoppt, auch minimiert.",
   "tray.open": "Öffnen",
-  "tray.exit": "Beenden"
+  "tray.exit": "Beenden",
+  "theme.dark": "Dunkelmodus",
+  "points.group": "Klickpunkte",
+  "points.add": "Hinzufügen (3 s)",
+  "points.remove": "Entfernen",
+  "points.clear": "Leeren",
+  "points.empty": "Ohne Punkte wird am Cursor geklickt.",
+  "hotkey.group": "Tastenkürzel",
+  "hotkey.press": "Taste drücken…",
+  "hotkey.hint": "Klicken und Kombination drücken.",
+  "hotkey.unavailable": "Nicht verfügbar",
+  "mouse.triple": "Dreifach"
 }

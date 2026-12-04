@@ -24,5 +24,16 @@
   "status.stopped": "Parado · {0} cliques",
   "hint": "F6 inicia ou para, mesmo com a janela minimizada.",
   "tray.open": "Abrir",
-  "tray.exit": "Sair"
+  "tray.exit": "Sair",
+  "theme.dark": "Modo escuro",
+  "points.group": "Pontos de clique",
+  "points.add": "Adicionar (3 s)",
+  "points.remove": "Remover",
+  "points.clear": "Limpar",
+  "points.empty": "Sem pontos, o clique vai para o cursor.",
+  "hotkey.group": "Atalho",
+  "hotkey.press": "Pressione uma tecla…",
+  "hotkey.hint": "Clique e pressione uma combinação.",
+  "hotkey.unavailable": "Indisponível",
+  "mouse.triple": "Triplo"
 }

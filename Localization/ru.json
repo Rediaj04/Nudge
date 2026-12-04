@@ -24,5 +24,16 @@
   "status.stopped": "Остановлено · {0} кликов",
   "hint": "F6 запускает и останавливает даже в свёрнутом окне.",
   "tray.open": "Открыть",
-  "tray.exit": "Выход"
+  "tray.exit": "Выход",
+  "theme.dark": "Тёмная тема",
+  "points.group": "Точки клика",
+  "points.add": "Добавить (3 с)",
+  "points.remove": "Удалить",
+  "points.clear": "Очистить",
+  "points.empty": "Без точек клик происходит по курсору.",
+  "hotkey.group": "Горячая клавиша",
+  "hotkey.press": "Нажмите клавишу…",
+  "hotkey.hint": "Нажмите и введите комбинацию.",
+  "hotkey.unavailable": "Недоступно",
+  "mouse.triple": "Тройной"
 }

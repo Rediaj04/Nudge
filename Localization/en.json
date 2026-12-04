@@ -24,5 +24,16 @@
   "status.stopped": "Stopped · {0} clicks",
   "hint": "F6 starts or stops, even when the window is minimized.",
   "tray.open": "Open",
-  "tray.exit": "Exit"
+  "tray.exit": "Exit",
+  "theme.dark": "Dark mode",
+  "points.group": "Click points",
+  "points.add": "Add (3 s)",
+  "points.remove": "Remove",
+  "points.clear": "Clear",
+  "points.empty": "With no points, clicks go to the cursor.",
+  "hotkey.group": "Hotkey",
+  "hotkey.press": "Press a key…",
+  "hotkey.hint": "Click and press a combination.",
+  "hotkey.unavailable": "Unavailable",
+  "mouse.triple": "Triple"
 }

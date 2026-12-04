@@ -24,5 +24,16 @@
   "status.stopped": "Fermato · {0} clic",
   "hint": "F6 avvia o ferma, anche a finestra ridotta.",
   "tray.open": "Apri",
-  "tray.exit": "Esci"
+  "tray.exit": "Esci",
+  "theme.dark": "Modalità scura",
+  "points.group": "Punti di clic",
+  "points.add": "Aggiungi (3 s)",
+  "points.remove": "Rimuovi",
+  "points.clear": "Svuota",
+  "points.empty": "Senza punti, il clic va al cursore.",
+  "hotkey.group": "Scorciatoia",
+  "hotkey.press": "Premi un tasto…",
+  "hotkey.hint": "Clicca e premi una combinazione.",
+  "hotkey.unavailable": "Non disponibile",
+  "mouse.triple": "Triplo"
 }

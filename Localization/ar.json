@@ -24,5 +24,16 @@
   "status.stopped": "متوقف · {0} نقرة",
   "hint": "F6 يبدأ أو يوقف حتى عند تصغير النافذة.",
   "tray.open": "فتح",
-  "tray.exit": "خروج"
+  "tray.exit": "خروج",
+  "theme.dark": "الوضع الداكن",
+  "points.group": "نقاط النقر",
+  "points.add": "إضافة (3 ثوانٍ)",
+  "points.remove": "إزالة",
+  "points.clear": "مسح",
+  "points.empty": "بدون نقاط، يتم النقر عند المؤشر.",
+  "hotkey.group": "اختصار",
+  "hotkey.press": "اضغط مفتاحًا…",
+  "hotkey.hint": "انقر ثم اضغط تركيبة.",
+  "hotkey.unavailable": "غير متاح",
+  "mouse.triple": "ثلاثي"
 }

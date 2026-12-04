@@ -24,5 +24,16 @@
   "status.stopped": "停止 · {0} 回",
   "hint": "最小化していても F6 で開始・停止できます。",
   "tray.open": "開く",
-  "tray.exit": "終了"
+  "tray.exit": "終了",
+  "theme.dark": "ダークモード",
+  "points.group": "クリック位置",
+  "points.add": "追加 (3 秒)",
+  "points.remove": "削除",
+  "points.clear": "クリア",
+  "points.empty": "位置がない場合はカーソルでクリックします。",
+  "hotkey.group": "ホットキー",
+  "hotkey.press": "キーを押してください…",
+  "hotkey.hint": "クリックして組み合わせを押します。",
+  "hotkey.unavailable": "使用不可",
+  "mouse.triple": "トリプル"
 }

@@ -24,5 +24,16 @@
   "status.stopped": "Arrêté · {0} clics",
   "hint": "F6 démarre ou arrête, même fenêtre réduite.",
   "tray.open": "Ouvrir",
-  "tray.exit": "Quitter"
+  "tray.exit": "Quitter",
+  "theme.dark": "Mode sombre",
+  "points.group": "Points de clic",
+  "points.add": "Ajouter (3 s)",
+  "points.remove": "Retirer",
+  "points.clear": "Effacer",
+  "points.empty": "Sans points, le clic va au curseur.",
+  "hotkey.group": "Raccourci",
+  "hotkey.press": "Appuyez sur une touche…",
+  "hotkey.hint": "Cliquez et appuyez sur une combinaison.",
+  "hotkey.unavailable": "Indisponible",
+  "mouse.triple": "Triple"
 }

@@ -24,5 +24,16 @@
   "status.stopped": "रुका · {0} क्लिक",
   "hint": "विंडो छोटी होने पर भी F6 शुरू/रोक सकता है।",
   "tray.open": "खोलें",
-  "tray.exit": "बाहर"
+  "tray.exit": "बाहर",
+  "theme.dark": "डार्क मोड",
+  "points.group": "क्लिक बिंदु",
+  "points.add": "जोड़ें (3 से)",
+  "points.remove": "हटाएँ",
+  "points.clear": "साफ़ करें",
+  "points.empty": "बिंदु न हों तो कर्सर पर क्लिक होता है।",
+  "hotkey.group": "हॉटकी",
+  "hotkey.press": "कोई कुंजी दबाएँ…",
+  "hotkey.hint": "क्लिक करें और संयोजन दबाएँ।",
+  "hotkey.unavailable": "उपलब्ध नहीं",
+  "mouse.triple": "तिहरा"
 }

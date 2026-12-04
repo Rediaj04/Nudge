@@ -24,5 +24,16 @@
   "status.stopped": "Detenido · {0} clics",
   "hint": "F6 inicia o detiene, incluso con la ventana minimizada.",
   "tray.open": "Abrir",
-  "tray.exit": "Salir"
+  "tray.exit": "Salir",
+  "theme.dark": "Modo oscuro",
+  "points.group": "Puntos de clic",
+  "points.add": "Añadir (3 s)",
+  "points.remove": "Quitar",
+  "points.clear": "Limpiar",
+  "points.empty": "Sin puntos, se hace clic donde esté el cursor.",
+  "hotkey.group": "Atajo",
+  "hotkey.press": "Pulsa una tecla…",
+  "hotkey.hint": "Haz clic y pulsa una combinación.",
+  "hotkey.unavailable": "No disponible",
+  "mouse.triple": "Triple"
 }
