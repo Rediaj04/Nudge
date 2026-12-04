@@ -1,43 +1,58 @@
 using System.Drawing;
 using System.IO;
-using System.Text.Json;
 using System.Windows.Forms;
 
 namespace Nudge;
 
-internal sealed class MainForm : Form
+internal sealed partial class MainForm : Form
 {
     private const int HotkeyId = 0xB001;
 
     private readonly ClickerEngine _engine = new();
+    private readonly MacroEngine _macro = new();
+    private readonly ColorEngine _color = new();
     private readonly System.Windows.Forms.Timer _captureTimer = new();
     private readonly List<Point> _points = new();
 
+    private AppSettings _settings = new();
+    private ProfileStore _profiles = ProfileStore.Load();
+
+    // --- shell -------------------------------------------------------
+    private Panel _sidebar = null!;
+    private Panel _content = null!;
+    private Panel _pageHost = null!;
+    private Label _pageTitle = null!;
+    private Label _pageSubtitle = null!;
+    private Label _statusLabel = null!;
+    private SelectorButton _languageButton = null!;
+    private CheckBox _themeCheck = null!;
+    private Button[] _navButtons = Array.Empty<Button>();
+    private Panel[] _pages = Array.Empty<Panel>();
+    private string[] _pageTitleKeys = Array.Empty<string>();
+    private string[] _pageSubtitleKeys = Array.Empty<string>();
+    private int _pageIndex;
+
+    // --- página de clic ----------------------------------------------
+    private Panel _clickPage = null!;
     private NumericUpDown _hours = null!;
     private NumericUpDown _minutes = null!;
     private NumericUpDown _seconds = null!;
     private NumericUpDown _millis = null!;
     private SelectorButton _buttonButton = null!;
     private SelectorButton _typeButton = null!;
-    private SelectorButton _languageButton = null!;
     private CheckBox _limitCheck = null!;
-    private CheckBox _themeCheck = null!;
     private NumericUpDown _limitCount = null!;
+    private Label _clicksLabel = null!;
     private ListBox _pointsBox = null!;
     private Label _pointsHint = null!;
     private Button _addPointBtn = null!;
     private Button _removePointBtn = null!;
     private Button _clearPointBtn = null!;
     private Button _hotkeyBtn = null!;
-    private Button _startBtn = null!;
-    private Label _statusLabel = null!;
     private Label _hotkeyHint = null!;
-    private Label _subtitle = null!;
-    private Label _clicksLabel = null!;
-    private ToolStripMenuItem _trayOpen = null!;
-    private ToolStripMenuItem _trayExit = null!;
-    private NotifyIcon _tray = null!;
+    private Button _startBtn = null!;
 
+    // --- estado ------------------------------------------------------
     private int _captureSeconds;
     private long _lastHotkeyTick;
     private bool _hotkeyBusy;
@@ -46,12 +61,18 @@ internal sealed class MainForm : Form
     private bool _dark;
     private Keys _hotkeyKey = Keys.F6;
     private uint _hotkeyModifiers;
-    private string _languageCode = L.DetectFromSystem();
+    private string _languageCode = "en";
 
     public MainForm()
     {
-        _dark = SystemPrefersDark();
+        _settings = AppSettingsStore.Load();
+        _dark = AppSettingsStore.Exists ? _settings.Dark : SystemPrefersDark();
         Theme.Dark = _dark;
+
+        if (AppSettingsStore.Exists && L.IsSupported(_settings.Language))
+            _languageCode = _settings.Language;
+        else
+            _languageCode = L.DetectFromSystem();
 
         Text = "Nudge";
         StartPosition = FormStartPosition.CenterScreen;
@@ -59,117 +80,237 @@ internal sealed class MainForm : Form
         MaximizeBox = false;
         KeyPreview = true;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(460, 644);
+        ClientSize = new Size(920, 640);
         BackColor = Theme.Back;
         Font = new Font("Segoe UI", 9.75f);
         Icon = SystemIcons.Application;
 
-        BuildUi();
+        BuildShell();
+        BuildClickPage();
+        BuildMacroPage();
+        BuildColorPage();
+        BuildProfilesPage();
+
+        _pages = new[] { _clickPage, _macroPage, _colorPage, _profilesPage };
+        _pageTitleKeys = new[] { "page.click.title", "page.macros.title", "page.color.title", "page.profiles.title" };
+        _pageSubtitleKeys = new[] { "page.click.subtitle", "page.macros.subtitle", "page.color.subtitle", "page.profiles.subtitle" };
+
         SetupTray();
         WireEvents();
+
         ApplyLanguage(_languageCode);
-        LoadSettings();
+        ApplySettings(_settings);
         ApplyTheme();
+        ShowPage(0);
+        SetStatus(L.T("status.ready"));
     }
 
-    // ---------------------------------------------------------------- UI
+    // ---------------------------------------------------------------- shell
 
-    private void BuildUi()
+    private void BuildShell()
     {
+        _content = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Tag = "content",
+            BackColor = Theme.Back,
+        };
+        Controls.Add(_content);
+
+        _sidebar = new Panel
+        {
+            Dock = DockStyle.Left,
+            Width = 200,
+            Tag = "sidebar",
+            BackColor = Theme.Card,
+        };
+        Controls.Add(_sidebar);
+
         var brand = new Label
         {
             Text = "Nudge",
-            Font = new Font("Segoe UI", 22f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 20f, FontStyle.Bold),
             ForeColor = Theme.Text,
             AutoSize = true,
-            Location = new Point(20, 4),
+            Location = new Point(18, 14),
         };
-        Controls.Add(brand);
+        _sidebar.Controls.Add(brand);
 
-        _subtitle = new Label
+        var subtitle = new Label
         {
             Text = string.Empty,
             Tag = "muted",
             Font = new Font("Segoe UI", 9f),
             ForeColor = Theme.Muted,
             AutoSize = true,
-            Location = new Point(22, 43),
+            Location = new Point(20, 46),
         };
-        Controls.Add(_subtitle);
+        _sidebar.Controls.Add(subtitle);
+        _sidebarSubtitle = subtitle;
+
+        var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles" };
+        _navButtons = new Button[navKeys.Length];
+
+        for (int i = 0; i < navKeys.Length; i++)
+        {
+            int index = i;
+            var button = new Button
+            {
+                Text = string.Empty,
+                Location = new Point(14, 84 + i * 44),
+                Size = new Size(172, 38),
+                FlatStyle = FlatStyle.Flat,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(14, 0, 0, 0),
+                Font = new Font("Segoe UI", 10f),
+                Cursor = Cursors.Hand,
+                Tag = "nav",
+            };
+            button.FlatAppearance.BorderSize = 0;
+            button.Click += (_, _) => ShowPage(index);
+
+            _navButtons[i] = button;
+            _sidebar.Controls.Add(button);
+        }
+
+        _statusLabel = new Label
+        {
+            Text = string.Empty,
+            Tag = "muted",
+            Location = new Point(18, 500),
+            Size = new Size(164, 40),
+            ForeColor = Theme.Muted,
+            Font = new Font("Segoe UI", 8.75f),
+        };
+        _sidebar.Controls.Add(_statusLabel);
 
         _languageButton = new SelectorButton
         {
-            Location = new Point(294, 8),
-            Size = new Size(150, 26),
+            Location = new Point(14, 556),
+            Size = new Size(172, 28),
             Font = new Font("Segoe UI", 9f),
             TabStop = false,
         };
         _languageButton.SetItems(L.Languages.Select(l => l.NativeName).ToArray());
         _languageButton.Select(0, false);
-        Controls.Add(_languageButton);
+        _sidebar.Controls.Add(_languageButton);
 
         _themeCheck = new CheckBox
         {
             Text = string.Empty,
-            Location = new Point(294, 37),
-            Size = new Size(150, 22),
+            Location = new Point(16, 594),
+            Size = new Size(172, 22),
             Font = new Font("Segoe UI", 9f),
             Checked = _dark,
         };
-        Controls.Add(_themeCheck);
+        _sidebar.Controls.Add(_themeCheck);
 
-        // --- Intervalo -------------------------------------------------
-        var interval = NewCard("interval.group", 16, 72, 428, 74);
-        _hours = NewNumber(16, 32, 80, 0, 99, 0);
-        _minutes = NewNumber(116, 32, 80, 0, 59, 0);
-        _seconds = NewNumber(216, 32, 80, 0, 59, 0);
-        _millis = NewNumber(316, 32, 80, 0, 999, 100);
+        var version = new Label
+        {
+            Text = "v1.2.0",
+            Tag = "muted",
+            Location = new Point(18, 618),
+            AutoSize = true,
+            ForeColor = Theme.Muted,
+            Font = new Font("Segoe UI", 8f),
+        };
+        _sidebar.Controls.Add(version);
+
+        _pageTitle = new Label
+        {
+            Text = string.Empty,
+            Font = new Font("Segoe UI", 16f, FontStyle.Bold),
+            ForeColor = Theme.Text,
+            AutoSize = true,
+            Location = new Point(24, 16),
+        };
+        _content.Controls.Add(_pageTitle);
+
+        _pageSubtitle = new Label
+        {
+            Text = string.Empty,
+            Tag = "muted",
+            Font = new Font("Segoe UI", 9f),
+            ForeColor = Theme.Muted,
+            AutoSize = true,
+            Location = new Point(26, 48),
+        };
+        _content.Controls.Add(_pageSubtitle);
+
+        var divider = new Panel
+        {
+            Location = new Point(24, 76),
+            Size = new Size(672, 1),
+            Tag = "divider",
+        };
+        _content.Controls.Add(divider);
+
+        _pageHost = new Panel
+        {
+            Location = new Point(16, 84),
+            Size = new Size(688, 540),
+            Tag = "page",
+            BackColor = Theme.Back,
+        };
+        _content.Controls.Add(_pageHost);
+    }
+
+    private Label _sidebarSubtitle = null!;
+
+    // ------------------------------------------------------------ click page
+
+    private void BuildClickPage()
+    {
+        _clickPage = NewPage();
+
+        var interval = NewCard(_clickPage, "interval.group", 0, 0, 672, 78);
+        _hours = NewNumber(16, 34, 130, 0, 99, 0);
+        _minutes = NewNumber(164, 34, 130, 0, 59, 0);
+        _seconds = NewNumber(312, 34, 130, 0, 59, 0);
+        _millis = NewNumber(460, 34, 130, 0, 999, 100);
         interval.Controls.AddRange(new Control[]
         {
-            _hours, Separator(102, 33), _minutes, Separator(202, 33),
-            _seconds, Separator(302, 33), _millis,
+            _hours, Separator(152, 35), _minutes, Separator(300, 35),
+            _seconds, Separator(448, 35), _millis,
         });
 
-        // --- Botón y tipo ----------------------------------------------
-        var click = NewCard("mouse.group", 16, 154, 428, 74);
+        var click = NewCard(_clickPage, "mouse.group", 0, 90, 672, 78);
         _buttonButton = new SelectorButton
         {
-            Location = new Point(16, 32),
-            Size = new Size(186, 26),
+            Location = new Point(16, 34),
+            Size = new Size(300, 28),
         };
         _typeButton = new SelectorButton
         {
-            Location = new Point(214, 32),
-            Size = new Size(186, 26),
+            Location = new Point(332, 34),
+            Size = new Size(300, 28),
         };
         click.Controls.AddRange(new Control[] { _buttonButton, _typeButton });
 
-        // --- Repeticiones ----------------------------------------------
-        var repeat = NewCard("repeat.group", 16, 236, 428, 74);
+        var repeat = NewCard(_clickPage, "repeat.group", 0, 180, 672, 78);
         _limitCheck = new CheckBox
         {
             Text = string.Empty,
-            Location = new Point(16, 36),
+            Location = new Point(16, 40),
             AutoSize = true,
         };
-        _limitCount = NewNumber(130, 32, 110, 1, 1_000_000, 100);
+        _limitCount = NewNumber(150, 36, 120, 1, 1_000_000, 100);
         _limitCount.Enabled = false;
         _clicksLabel = new Label
         {
             Text = string.Empty,
             Tag = "muted",
-            Location = new Point(252, 38),
+            Location = new Point(284, 42),
             AutoSize = true,
             ForeColor = Theme.Muted,
         };
         repeat.Controls.AddRange(new Control[] { _limitCheck, _limitCount, _clicksLabel });
 
-        // --- Puntos de clic --------------------------------------------
-        var points = NewCard("points.group", 16, 318, 428, 152);
+        var points = NewCard(_clickPage, "points.group", 0, 270, 672, 160);
         _pointsBox = new ListBox
         {
             Location = new Point(16, 32),
-            Size = new Size(244, 100),
+            Size = new Size(420, 112),
             BorderStyle = BorderStyle.FixedSingle,
             IntegralHeight = false,
             Font = new Font("Segoe UI", 9.5f),
@@ -177,41 +318,39 @@ internal sealed class MainForm : Form
         _pointsHint = new Label
         {
             Location = new Point(16, 32),
-            Size = new Size(244, 100),
+            Size = new Size(420, 112),
             TextAlign = ContentAlignment.MiddleCenter,
             BorderStyle = BorderStyle.FixedSingle,
             Font = new Font("Segoe UI", 8.25f),
             Tag = "inputbox",
             ForeColor = Theme.Muted,
         };
-        _addPointBtn = NewButton(string.Empty, 276, 32, 136, 28);
-        _removePointBtn = NewButton(string.Empty, 276, 66, 136, 28);
-        _clearPointBtn = NewButton(string.Empty, 276, 100, 136, 28);
+        _addPointBtn = NewButton(string.Empty, 456, 32, 200, 30);
+        _removePointBtn = NewButton(string.Empty, 456, 70, 200, 30);
+        _clearPointBtn = NewButton(string.Empty, 456, 108, 200, 30);
         points.Controls.AddRange(new Control[]
         {
             _pointsHint, _pointsBox, _addPointBtn, _removePointBtn, _clearPointBtn,
         });
 
-        // --- Atajo ------------------------------------------------------
-        var hotkey = NewCard("hotkey.group", 16, 478, 428, 72);
-        _hotkeyBtn = NewButton(string.Empty, 16, 32, 160, 30);
+        var hotkey = NewCard(_clickPage, "hotkey.group", 0, 452, 360, 72);
+        _hotkeyBtn = NewButton(string.Empty, 16, 32, 150, 30);
         _hotkeyHint = new Label
         {
             Text = string.Empty,
             Tag = "muted",
-            Location = new Point(188, 34),
-            Size = new Size(224, 38),
+            Location = new Point(180, 34),
+            Size = new Size(164, 36),
             Font = new Font("Segoe UI", 8.25f),
             ForeColor = Theme.Muted,
         };
         hotkey.Controls.AddRange(new Control[] { _hotkeyBtn, _hotkeyHint });
 
-        // --- Inicio y estado -------------------------------------------
         _startBtn = new Button
         {
             Text = string.Empty,
-            Location = new Point(16, 558),
-            Size = new Size(428, 52),
+            Location = new Point(372, 452),
+            Size = new Size(300, 72),
             FlatStyle = FlatStyle.Flat,
             BackColor = Theme.Accent,
             ForeColor = Color.White,
@@ -221,21 +360,26 @@ internal sealed class MainForm : Form
         };
         _startBtn.FlatAppearance.BorderSize = 0;
         _startBtn.FlatAppearance.MouseOverBackColor = Theme.AccentHover;
-        Controls.Add(_startBtn);
-
-        _statusLabel = new Label
-        {
-            Text = string.Empty,
-            Tag = "muted",
-            Location = new Point(18, 618),
-            AutoSize = true,
-            ForeColor = Theme.Muted,
-            Font = new Font("Segoe UI", 9f),
-        };
-        Controls.Add(_statusLabel);
+        _clickPage.Controls.Add(_startBtn);
     }
 
-    private Panel NewCard(string titleKey, int x, int y, int width, int height)
+    // ------------------------------------------------------------- helpers
+
+    private Panel NewPage()
+    {
+        var page = new Panel
+        {
+            Location = new Point(0, 0),
+            Size = new Size(688, 540),
+            Tag = "page",
+            BackColor = Theme.Back,
+            Visible = false,
+        };
+        _pageHost.Controls.Add(page);
+        return page;
+    }
+
+    private Panel NewCard(Control parent, string titleKey, int x, int y, int width, int height)
     {
         var card = new Panel
         {
@@ -262,8 +406,7 @@ internal sealed class MainForm : Form
             Location = new Point(14, 9),
         };
         card.Controls.Add(title);
-
-        Controls.Add(card);
+        parent.Controls.Add(card);
         return card;
     }
 
@@ -306,88 +449,63 @@ internal sealed class MainForm : Form
         Font = new Font("Segoe UI", 10f, FontStyle.Bold),
     };
 
-    private void SetupTray()
+    private void ShowPage(int index)
     {
-        var menu = new ContextMenuStrip();
-        _trayOpen = new ToolStripMenuItem();
-        _trayOpen.Click += (_, _) => RestoreFromTray();
-        _trayExit = new ToolStripMenuItem();
-        _trayExit.Click += (_, _) => Close();
+        if (index != _pageIndex
+            && (_engine.IsRunning || _color.IsRunning || _macro.IsPlaying || _macro.IsRecording))
+            return;
 
-        menu.Items.Add(_trayOpen);
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add(_trayExit);
+        _pageIndex = index;
 
-        _tray = new NotifyIcon
-        {
-            Icon = SystemIcons.Application,
-            Text = "Nudge",
-            Visible = true,
-            ContextMenuStrip = menu,
-        };
-        _tray.DoubleClick += (_, _) => RestoreFromTray();
+        for (int i = 0; i < _pages.Length; i++)
+            _pages[i].Visible = i == index;
+
+        for (int i = 0; i < _navButtons.Length; i++)
+            _navButtons[i].Tag = i == index ? "navactive" : "nav";
+
+        _pageTitle.Text = L.T(_pageTitleKeys[index]);
+        _pageSubtitle.Text = L.T(_pageSubtitleKeys[index]);
+        _sidebarSubtitle.Text = L.T("subtitle");
+
+        ApplyTheme();
     }
 
-    private void WireEvents()
+    private void ToggleActivePage()
     {
-        _captureTimer.Interval = 1000;
-        _captureTimer.Tick += CaptureTick;
-
-        _addPointBtn.Click += (_, _) => BeginAddPoint();
-        _removePointBtn.Click += (_, _) => RemovePoint();
-        _clearPointBtn.Click += (_, _) => ClearPoints();
-        _hotkeyBtn.Click += (_, _) => BeginHotkeyCapture();
-        _startBtn.Click += (_, _) => Toggle();
-
-        _languageButton.SelectionChanged += (_, _) =>
+        switch (_pageIndex)
         {
-            if (_loading) return;
-
-            int index = _languageButton.SelectedIndex;
-            if (index >= 0 && index < L.Languages.Length)
-                ApplyLanguage(L.Languages[index].Code);
-        };
-
-        _themeCheck.CheckedChanged += (_, _) =>
-        {
-            if (_loading) return;
-
-            Theme.Dark = _themeCheck.Checked;
-            ApplyTheme();
-        };
-
-        _limitCheck.CheckedChanged += (_, _) =>
-        {
-            if (_loading) return;
-            _limitCount.Enabled = _limitCheck.Checked && !_engine.IsRunning;
-        };
-
-        _engine.Progress += OnEngineProgress;
-        _engine.Completed += OnEngineCompleted;
+            case 0:
+                ToggleClicker();
+                break;
+            case 1:
+                ToggleMacro();
+                break;
+            case 2:
+                ToggleColor();
+                break;
+        }
     }
 
-    // --------------------------------------------------------- idiomas
+    private void SetStatus(string text) => _statusLabel.Text = text;
+
+    // ------------------------------------------------------------ idiomas
 
     private void ApplyLanguage(string code)
     {
         L.SetLanguage(code);
         _languageCode = L.Current;
 
-        _subtitle.Text = L.T("subtitle");
+        _sidebarSubtitle.Text = L.T("subtitle");
         _themeCheck.Text = L.T("theme.dark");
         _limitCheck.Text = L.T("repeat.limit");
         _clicksLabel.Text = L.T("repeat.clicks");
         _hotkeyHint.Text = L.T("hotkey.hint");
 
-        foreach (Control control in Controls)
-        {
-            if (control is Panel card && card.Tag is string key)
-            {
-                var title = card.Controls.Find("title", false);
-                if (title.Length > 0 && title[0] is Label label)
-                    label.Text = L.T(key);
-            }
-        }
+        var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles" };
+        for (int i = 0; i < _navButtons.Length; i++)
+            _navButtons[i].Text = L.T(navKeys[i]);
+
+        UpdateCardTitles(this);
 
         int buttonIndex = _buttonButton.SelectedIndex;
         int typeIndex = _typeButton.SelectedIndex;
@@ -395,19 +513,29 @@ internal sealed class MainForm : Form
         _buttonButton.SetItems(L.T("mouse.left"), L.T("mouse.right"), L.T("mouse.middle"));
         _buttonButton.Select(buttonIndex, false);
 
-        _typeButton.SetItems(L.T("type.single"), L.T("type.double"), L.T("mouse.triple"));
+        _typeButton.SetItems(L.T("type.single"), L.T("type.double"), L.T("mouse.triple"), L.T("mouse.hold"));
         _typeButton.Select(typeIndex, false);
 
         _addPointBtn.Text = L.T("points.add");
         _removePointBtn.Text = L.T("points.remove");
         _clearPointBtn.Text = L.T("points.clear");
         _startBtn.Text = _engine.IsRunning ? L.T("stop") : L.T("start");
-        _statusLabel.Text = _engine.IsRunning ? L.T("status.running") : L.T("status.ready");
-        _trayOpen.Text = L.T("tray.open");
-        _trayExit.Text = L.T("tray.exit");
+
+        ApplyMacroLanguage();
+        ApplyColorLanguage();
+        ApplyProfilesLanguage();
+
+        if (_tray is not null)
+        {
+            _trayOpen.Text = L.T("tray.open");
+            _trayExit.Text = L.T("tray.exit");
+        }
 
         UpdateHotkeyUi();
         RefreshPoints();
+
+        _pageTitle.Text = L.T(_pageTitleKeys[_pageIndex]);
+        _pageSubtitle.Text = L.T(_pageSubtitleKeys[_pageIndex]);
 
         int index = Array.FindIndex(L.Languages, l => l.Code == _languageCode);
         _loading = true;
@@ -415,23 +543,35 @@ internal sealed class MainForm : Form
         _loading = false;
     }
 
-    // ------------------------------------------------------------ tema
+    private void UpdateCardTitles(Control parent)
+    {
+        foreach (Control control in parent.Controls)
+        {
+            if (control is Panel panel && panel.Tag is string key && IsCardTag(key))
+            {
+                var found = panel.Controls.Find("title", false);
+                if (found.Length > 0 && found[0] is Label title)
+                    title.Text = L.T(key);
+            }
+
+            UpdateCardTitles(control);
+        }
+    }
+
+    private static bool IsCardTag(string tag)
+        => tag is not ("page" or "sidebar" or "content" or "divider" or "swatch" or "inputbox" or "accent" or "nav" or "navactive");
+
+    // -------------------------------------------------------------- tema
 
     private void ApplyTheme()
     {
         BackColor = Theme.Back;
-
         StyleControl(this);
 
-        _startBtn.BackColor = Theme.Accent;
-        _startBtn.FlatAppearance.MouseOverBackColor = Theme.AccentHover;
-        if (_engine.IsRunning)
-        {
-            _startBtn.BackColor = Theme.Stop;
-            _startBtn.FlatAppearance.MouseOverBackColor = Theme.StopHover;
-        }
+        _startBtn.BackColor = _engine.IsRunning ? Theme.Stop : Theme.Accent;
+        _startBtn.FlatAppearance.MouseOverBackColor = _engine.IsRunning ? Theme.StopHover : Theme.AccentHover;
 
-        foreach (var selector in new[] { _buttonButton, _typeButton, _languageButton })
+        foreach (var selector in AllSelectors(this))
         {
             selector.Menu.Renderer = new ToolStripProfessionalRenderer(new ThemedColorTable());
             selector.Menu.BackColor = Theme.Card;
@@ -447,14 +587,32 @@ internal sealed class MainForm : Form
         Invalidate(true);
     }
 
+    private static IEnumerable<SelectorButton> AllSelectors(Control parent)
+    {
+        foreach (Control control in parent.Controls)
+        {
+            if (control is SelectorButton selector)
+                yield return selector;
+
+            foreach (var child in AllSelectors(control))
+                yield return child;
+        }
+    }
+
     private static void StyleControl(Control parent)
     {
         foreach (Control control in parent.Controls)
         {
             switch (control)
             {
-                case Panel:
-                    control.BackColor = Theme.Card;
+                case Panel panel:
+                    panel.BackColor = (panel.Tag as string) switch
+                    {
+                        "page" or "content" => Theme.Back,
+                        "divider" => Theme.Border,
+                        "swatch" => panel.BackColor,
+                        _ => Theme.Card,
+                    };
                     break;
 
                 case Label:
@@ -474,19 +632,25 @@ internal sealed class MainForm : Form
                     control.ForeColor = Theme.Text;
                     break;
 
-                case ComboBox combo:
-                    combo.BackColor = Theme.Input;
-                    combo.ForeColor = Theme.Text;
-                    combo.FlatStyle = FlatStyle.Flat;
-                    break;
-
                 case ListBox:
                     control.BackColor = Theme.Input;
                     control.ForeColor = Theme.Text;
                     break;
 
+                case TextBox:
+                    control.BackColor = Theme.Input;
+                    control.ForeColor = Theme.Text;
+                    break;
+
                 case Button button:
-                    if (TagIs(button, "accent"))
+                    if (TagIs(button, "nav") || TagIs(button, "navactive"))
+                    {
+                        bool active = TagIs(button, "navactive");
+                        button.BackColor = active ? Theme.Hover : Theme.Card;
+                        button.ForeColor = active ? Theme.Accent : Theme.Text;
+                        button.FlatAppearance.BorderSize = 0;
+                    }
+                    else if (TagIs(button, "accent"))
                     {
                         button.BackColor = Theme.Accent;
                         button.ForeColor = Color.White;
@@ -521,7 +685,7 @@ internal sealed class MainForm : Form
         }
     }
 
-    // ------------------------------------------------------- atajo
+    // -------------------------------------------------------------- atajo
 
     private string HotkeyText()
     {
@@ -600,7 +764,7 @@ internal sealed class MainForm : Form
         {
             _hotkeyBusy = false;
             UpdateHotkeyUi();
-            _statusLabel.Text = L.T("status.ready");
+            SetStatus(L.T("status.ready"));
         }
         else
         {
@@ -608,11 +772,11 @@ internal sealed class MainForm : Form
             _hotkeyModifiers = oldModifiers;
             _hotkeyBusy = !RegisterCurrentHotkey();
             UpdateHotkeyUi();
-            _statusLabel.Text = L.T("hotkey.unavailable");
+            SetStatus(L.T("hotkey.unavailable"));
         }
     }
 
-    // --------------------------------------------------- puntos de clic
+    // -------------------------------------------------- puntos de clic
 
     private void BeginAddPoint()
     {
@@ -686,9 +850,9 @@ internal sealed class MainForm : Form
         _clearPointBtn.Enabled = !empty && !_engine.IsRunning;
     }
 
-    // --------------------------------------------------------- acciones
+    // -------------------------------------------------------- clic engine
 
-    private void Toggle()
+    private void ToggleClicker()
     {
         if (_engine.IsRunning)
             _engine.Stop();
@@ -708,15 +872,16 @@ internal sealed class MainForm : Form
         _engine.IntervalMs = Math.Max(1, (int)total);
         _engine.Button = (MouseButton)Math.Max(0, _buttonButton.SelectedIndex);
         _engine.ClickCount = Math.Clamp(_typeButton.SelectedIndex + 1, 1, 3);
+        _engine.Hold = _typeButton.SelectedIndex == 3;
         _engine.RepeatCount = _limitCheck.Checked ? (int)_limitCount.Value : 0;
         _engine.Points = _points.ToArray();
 
-        SetRunningUi(true);
-        _statusLabel.Text = L.T("status.running");
+        SetClickRunningUi(true);
+        SetStatus(L.T("status.running"));
         _engine.Start();
     }
 
-    private void SetRunningUi(bool running)
+    private void SetClickRunningUi(bool running)
     {
         _startBtn.Text = running ? L.T("stop") : L.T("start");
         _startBtn.BackColor = running ? Theme.Stop : Theme.Accent;
@@ -728,7 +893,6 @@ internal sealed class MainForm : Form
         _millis.Enabled = !running;
         _buttonButton.Enabled = !running;
         _typeButton.Enabled = !running;
-        _languageButton.Enabled = !running;
         _limitCheck.Enabled = !running;
         _hotkeyBtn.Enabled = !running;
         _addPointBtn.Enabled = !running;
@@ -741,7 +905,7 @@ internal sealed class MainForm : Form
     {
         Post(() =>
         {
-            _statusLabel.Text = L.T("status.runningCount", total);
+            SetStatus(L.T("status.runningCount", total));
             _tray.Text = $"Nudge · {total}";
         });
     }
@@ -750,10 +914,90 @@ internal sealed class MainForm : Form
     {
         Post(() =>
         {
-            SetRunningUi(false);
-            _statusLabel.Text = L.T("status.stopped", total);
+            SetClickRunningUi(false);
+            SetStatus(L.T("status.stopped", total));
             _tray.Text = "Nudge";
         });
+    }
+
+    // ---------------------------------------------------------- eventos
+
+    private void WireEvents()
+    {
+        _captureTimer.Interval = 1000;
+        _captureTimer.Tick += CaptureTick;
+
+        _addPointBtn.Click += (_, _) => BeginAddPoint();
+        _removePointBtn.Click += (_, _) => RemovePoint();
+        _clearPointBtn.Click += (_, _) => ClearPoints();
+        _hotkeyBtn.Click += (_, _) => BeginHotkeyCapture();
+        _startBtn.Click += (_, _) => ToggleClicker();
+
+        _languageButton.SelectionChanged += (_, _) =>
+        {
+            if (_loading) return;
+
+            int index = _languageButton.SelectedIndex;
+            if (index >= 0 && index < L.Languages.Length)
+                ApplyLanguage(L.Languages[index].Code);
+        };
+
+        _themeCheck.CheckedChanged += (_, _) =>
+        {
+            if (_loading) return;
+
+            Theme.Dark = _themeCheck.Checked;
+            ApplyTheme();
+        };
+
+        _limitCheck.CheckedChanged += (_, _) =>
+        {
+            if (_loading) return;
+            _limitCount.Enabled = _limitCheck.Checked && !_engine.IsRunning;
+        };
+
+        _engine.Progress += OnEngineProgress;
+        _engine.Completed += OnEngineCompleted;
+
+        WireMacroEvents();
+        WireColorEvents();
+        WireProfileEvents();
+    }
+
+    private void SetupTray()
+    {
+        var menu = new ContextMenuStrip();
+        var open = new ToolStripMenuItem();
+        open.Click += (_, _) => RestoreFromTray();
+        var exit = new ToolStripMenuItem();
+        exit.Click += (_, _) => Close();
+
+        menu.Items.Add(open);
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(exit);
+
+        _tray = new NotifyIcon
+        {
+            Icon = SystemIcons.Application,
+            Text = "Nudge",
+            Visible = true,
+            ContextMenuStrip = menu,
+        };
+        _tray.DoubleClick += (_, _) => RestoreFromTray();
+
+        _trayOpen = open;
+        _trayExit = exit;
+    }
+
+    private NotifyIcon _tray = null!;
+    private ToolStripMenuItem _trayOpen = null!;
+    private ToolStripMenuItem _trayExit = null!;
+
+    private void RestoreFromTray()
+    {
+        WindowState = FormWindowState.Normal;
+        Show();
+        Activate();
     }
 
     private void Post(Action action)
@@ -768,14 +1012,7 @@ internal sealed class MainForm : Form
         catch (InvalidOperationException) { }
     }
 
-    private void RestoreFromTray()
-    {
-        WindowState = FormWindowState.Normal;
-        Show();
-        Activate();
-    }
-
-    // ----------------------------------------------------------- ventana
+    // ------------------------------------------------------------ ventana
 
     protected override void OnHandleCreated(EventArgs e)
     {
@@ -799,7 +1036,7 @@ internal sealed class MainForm : Form
             if (now - _lastHotkeyTick > 300)
             {
                 _lastHotkeyTick = now;
-                Toggle();
+                ToggleActivePage();
             }
         }
 
@@ -824,6 +1061,9 @@ internal sealed class MainForm : Form
     {
         _captureTimer.Stop();
         _engine.Stop();
+        _macro.StopPlayback();
+        _macro.StopRecording();
+        _color.Stop();
         SaveSettings();
 
         if (_tray is not null)
@@ -835,132 +1075,107 @@ internal sealed class MainForm : Form
         base.OnFormClosing(e);
     }
 
-    // ---------------------------------------------------------- ajustes
+    // ------------------------------------------------------------ ajustes
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "Nudge",
-        "settings.json");
-
-    private void LoadSettings()
+    private void ApplySettings(AppSettings settings)
     {
-        try
-        {
-            if (!File.Exists(SettingsPath)) return;
+        MigrateLegacy(settings);
+        _hotkeyKey = Enum.IsDefined(typeof(Keys), settings.HotkeyKey) ? (Keys)settings.HotkeyKey : Keys.F6;
+        _hotkeyModifiers = (uint)(settings.HotkeyModifiers & 0xF);
 
-            var settings = JsonSerializer.Deserialize<Settings>(File.ReadAllText(SettingsPath));
-            if (settings is null) return;
+        ApplyClickSettings(settings.Click);
+        ApplyColorSettings(settings.Color);
 
-            if (L.IsSupported(settings.Language) && settings.Language != _languageCode)
-                ApplyLanguage(settings.Language);
+        _macro.Events.Clear();
+        _macro.Events.AddRange(settings.Macro);
+        RefreshMacroList();
 
-            _loading = true;
+        _loading = true;
+        _themeCheck.Checked = _dark;
+        _loading = false;
 
-            _hours.Value = Clamp(settings.Hours, _hours);
-            _minutes.Value = Clamp(settings.Minutes, _minutes);
-            _seconds.Value = Clamp(settings.Seconds, _seconds);
-            _millis.Value = Clamp(settings.Millis, _millis);
+        UpdateHotkeyUi();
+        RefreshPoints();
+        UpdateColorUi();
+    }
 
-            if (settings.Button >= 0 && settings.Button < 3)
-                _buttonButton.Select(settings.Button, false);
-            if (settings.Type >= 0 && settings.Type < 3)
-                _typeButton.Select(settings.Type, false);
+    private void ApplyClickSettings(ClickSettings settings)
+    {        _loading = true;
 
-            _limitCheck.Checked = settings.Limit;
-            _limitCount.Value = Clamp(settings.LimitCount, _limitCount);
+        _hours.Value = Clamp(settings.Hours, _hours);
+        _minutes.Value = Clamp(settings.Minutes, _minutes);
+        _seconds.Value = Clamp(settings.Seconds, _seconds);
+        _millis.Value = Clamp(settings.Millis, _millis);
 
-            _points.Clear();
-            if (settings.Points is { Count: > 0 })
-            {
-                foreach (var point in settings.Points)
-                    _points.Add(new Point(point.X, point.Y));
-            }
-            else if (settings.Fixed)
-            {
-                // compatibilidad con la versión anterior
-                _points.Add(new Point(settings.X, settings.Y));
-            }
+        _buttonButton.Select(Math.Clamp(settings.ButtonIndex, 0, 2), false);
+        _typeButton.Select(Math.Clamp(settings.TypeIndex, 0, 3), false);
 
-            if (Enum.IsDefined(typeof(Keys), settings.HotkeyKey))
-                _hotkeyKey = (Keys)settings.HotkeyKey;
-            _hotkeyModifiers = (uint)(settings.HotkeyModifiers & 0xF);
+        _limitCheck.Checked = settings.Limit;
+        _limitCount.Value = Clamp(settings.LimitCount, _limitCount);
 
-            _dark = settings.Dark;
-            Theme.Dark = _dark;
-            _themeCheck.Checked = _dark;
+        _points.Clear();
+        foreach (var point in settings.Points)
+            _points.Add(new Point(point.X, point.Y));
 
-            _limitCount.Enabled = _limitCheck.Checked;
-            _loading = false;
-
-            RefreshPoints();
-            UpdateHotkeyUi();
-        }
-        catch
-        {
-            _loading = false;
-        }
+        _limitCount.Enabled = _limitCheck.Checked;
+        _loading = false;
     }
 
     private void SaveSettings()
     {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsPath)!);
+        _settings.Language = _languageCode;
+        _settings.Dark = _themeCheck.Checked;
+        _settings.HotkeyKey = (int)_hotkeyKey;
+        _settings.HotkeyModifiers = (int)_hotkeyModifiers;
+        _settings.Click = CaptureClickSettings();
+        _settings.Macro = _macro.Events.ToList();
+        _settings.Color = CaptureColorSettings();
 
-            var settings = new Settings
-            {
-                Hours = (int)_hours.Value,
-                Minutes = (int)_minutes.Value,
-                Seconds = (int)_seconds.Value,
-                Millis = (int)_millis.Value,
-                Button = _buttonButton.SelectedIndex,
-                Type = _typeButton.SelectedIndex,
-                Limit = _limitCheck.Checked,
-                LimitCount = (int)_limitCount.Value,
-                Points = _points.Select(p => new PointSetting { X = p.X, Y = p.Y }).ToList(),
-                HotkeyKey = (int)_hotkeyKey,
-                HotkeyModifiers = (int)_hotkeyModifiers,
-                Dark = _themeCheck.Checked,
-                Language = _languageCode,
-            };
-
-            File.WriteAllText(SettingsPath,
-                JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
-        }
-        catch
-        {
-            // guardar ajustes nunca debe romper el cierre
-        }
+        AppSettingsStore.Save(_settings);
     }
+
+    private ClickSettings CaptureClickSettings() => new()
+    {
+        Hours = (int)_hours.Value,
+        Minutes = (int)_minutes.Value,
+        Seconds = (int)_seconds.Value,
+        Millis = (int)_millis.Value,
+        ButtonIndex = _buttonButton.SelectedIndex,
+        TypeIndex = _typeButton.SelectedIndex,
+        Limit = _limitCheck.Checked,
+        LimitCount = (int)_limitCount.Value,
+        Points = _points.Select(p => new PointSetting { X = p.X, Y = p.Y }).ToList(),
+    };
 
     private static decimal Clamp(decimal value, NumericUpDown box)
         => Math.Min(box.Maximum, Math.Max(box.Minimum, value));
 
-    private sealed class Settings
+    private static void MigrateLegacy(AppSettings settings)
     {
-        public int Hours { get; set; }
-        public int Minutes { get; set; }
-        public int Seconds { get; set; }
-        public int Millis { get; set; } = 100;
-        public int Button { get; set; }
-        public int Type { get; set; }
-        public bool Limit { get; set; }
-        public int LimitCount { get; set; } = 100;
-        public List<PointSetting> Points { get; set; } = new();
-        public int HotkeyKey { get; set; } = (int)Keys.F6;
-        public int HotkeyModifiers { get; set; }
-        public bool Dark { get; set; }
-        public string Language { get; set; } = "en";
+        var click = settings.Click;
 
-        // compatibilidad con versiones anteriores
-        public bool Fixed { get; set; }
-        public int X { get; set; }
-        public int Y { get; set; }
-    }
+        bool clickIsDefault = click.Hours == 0 && click.Minutes == 0 && click.Seconds == 0
+                              && click.Millis == 100 && click.Points.Count == 0
+                              && !click.Limit && click.TypeIndex == 0;
 
-    private sealed class PointSetting
-    {
-        public int X { get; set; }
-        public int Y { get; set; }
+        if (!clickIsDefault) return;
+        if (!settings.Fixed && settings.Points.Count == 0
+            && settings.Hours == 0 && settings.Minutes == 0 && settings.Seconds == 0
+            && settings.Millis == 0 && !settings.Limit)
+            return;
+
+        click.Hours = settings.Hours;
+        click.Minutes = settings.Minutes;
+        click.Seconds = settings.Seconds;
+        click.Millis = settings.Millis == 0 ? 100 : settings.Millis;
+        click.ButtonIndex = Math.Clamp(settings.Button, 0, 2);
+        click.TypeIndex = Math.Clamp(settings.Type, 0, 3);
+        click.Limit = settings.Limit;
+        click.LimitCount = settings.LimitCount <= 0 ? 100 : settings.LimitCount;
+
+        if (settings.Points.Count > 0)
+            click.Points = settings.Points;
+        else if (settings.Fixed)
+            click.Points.Add(new PointSetting { X = settings.X, Y = settings.Y });
     }
 }
