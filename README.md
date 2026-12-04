@@ -20,6 +20,12 @@ Autoclicker de escritorio para Windows: ligero, portable y multi-idioma. Pensado
 2. Pulsa **INICIAR (F6)** o la tecla **F6** desde cualquier ventana.
 3. Pulsa **F6** de nuevo para detener.
 
+## Descarga
+
+La última versión está en [Releases](https://github.com/Rediaj04/Nudge/releases/latest). Descarga `Nudge.exe` y ejecútalo: no requiere instalación ni .NET.
+
+> Al ser un ejecutable sin firma digital, Windows puede mostrar el aviso de SmartScreen. Usa **Más información → Ejecutar de todas formas**.
+
 ## Compilar
 
 Requiere el SDK de .NET 10.
