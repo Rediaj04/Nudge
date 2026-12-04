@@ -11,10 +11,9 @@ internal sealed class ClickerEngine
 
     public int IntervalMs { get; set; } = 100;
     public int RepeatCount { get; set; }
+    public int ClickCount { get; set; } = 1;
     public MouseButton Button { get; set; } = MouseButton.Left;
-    public bool DoubleClick { get; set; }
-    public bool UseFixedPosition { get; set; }
-    public Point FixedPosition { get; set; }
+    public IReadOnlyList<Point> Points { get; set; } = Array.Empty<Point>();
 
     public bool IsRunning => _running;
 
@@ -53,6 +52,7 @@ internal sealed class ClickerEngine
     {
         int interval = Math.Max(1, IntervalMs);
         int total = 0;
+        int pointIndex = 0;
         long lastReport = 0;
         var clock = Stopwatch.StartNew();
 
@@ -60,10 +60,14 @@ internal sealed class ClickerEngine
         {
             while (_running)
             {
-                if (UseFixedPosition)
-                    Native.MoveCursor(FixedPosition.X, FixedPosition.Y);
+                if (Points.Count > 0)
+                {
+                    var point = Points[pointIndex % Points.Count];
+                    Native.MoveCursor(point.X, point.Y);
+                    pointIndex++;
+                }
 
-                Native.Click(Button, DoubleClick);
+                Native.Click(Button, ClickCount);
                 total++;
 
                 long elapsed = clock.ElapsedMilliseconds;

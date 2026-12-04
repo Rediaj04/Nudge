@@ -14,6 +14,13 @@ internal static class Native
 {
     public const int WM_HOTKEY = 0x0312;
 
+    public const uint MOD_ALT = 0x0001;
+    public const uint MOD_CONTROL = 0x0002;
+    public const uint MOD_SHIFT = 0x0004;
+    public const uint MOD_WIN = 0x0008;
+
+    private const uint MOD_NOREPEAT = 0x4000;
+
     private const uint INPUT_MOUSE = 0;
 
     private const uint MOUSEEVENTF_LEFTDOWN = 0x0002;
@@ -73,14 +80,16 @@ internal static class Native
 
     public static void MoveCursor(int x, int y) => SetCursorPos(x, y);
 
-    public static bool RegisterGlobalHotkey(IntPtr handle, int id, uint virtualKey)
-        => RegisterHotKey(handle, id, 0, virtualKey);
+    public static bool RegisterGlobalHotkey(IntPtr handle, int id, uint modifiers, uint virtualKey)
+        => RegisterHotKey(handle, id, modifiers | MOD_NOREPEAT, virtualKey);
 
     public static void UnregisterGlobalHotkey(IntPtr handle, int id)
         => UnregisterHotKey(handle, id);
 
-    public static void Click(MouseButton button, bool doubleClick)
+    public static void Click(MouseButton button, int clickCount)
     {
+        clickCount = Math.Clamp(clickCount, 1, 3);
+
         (uint down, uint up) = button switch
         {
             MouseButton.Right => (MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP),
@@ -88,13 +97,11 @@ internal static class Native
             _ => (MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP),
         };
 
-        var inputs = doubleClick ? new INPUT[4] : new INPUT[2];
-        inputs[0] = MouseInput(down);
-        inputs[1] = MouseInput(up);
-        if (doubleClick)
+        var inputs = new INPUT[clickCount * 2];
+        for (int i = 0; i < clickCount; i++)
         {
-            inputs[2] = MouseInput(down);
-            inputs[3] = MouseInput(up);
+            inputs[i * 2] = MouseInput(down);
+            inputs[i * 2 + 1] = MouseInput(up);
         }
 
         SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
