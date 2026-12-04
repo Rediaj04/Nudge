@@ -15,6 +15,12 @@ Autoclicker de escritorio para Windows: ligero, portable y multi-idioma. Pensado
 - Interfaz en 12 idiomas: español, inglés, chino, portugués (Brasil), francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi.
 - Un único `.exe` autocontenido: no requiere instalar .NET.
 
+## Capturas
+
+| Modo claro | Modo oscuro |
+| --- | --- |
+| ![Nudge en modo claro](docs/light.png) | ![Nudge en modo oscuro](docs/dark.png) |
+
 ## Uso
 
 1. Ajusta el intervalo y las opciones.
