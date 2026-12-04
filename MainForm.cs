@@ -207,7 +207,7 @@ internal sealed partial class MainForm : Form
 
         var version = new Label
         {
-            Text = "v1.2.0",
+            Text = "v1.2.1",
             Tag = "muted",
             Location = new Point(18, 618),
             AutoSize = true,
