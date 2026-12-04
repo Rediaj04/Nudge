@@ -12,6 +12,7 @@ internal sealed class ClickerEngine
     public int IntervalMs { get; set; } = 100;
     public int RepeatCount { get; set; }
     public int ClickCount { get; set; } = 1;
+    public bool Hold { get; set; }
     public MouseButton Button { get; set; } = MouseButton.Left;
     public IReadOnlyList<Point> Points { get; set; } = Array.Empty<Point>();
 
@@ -58,6 +59,26 @@ internal sealed class ClickerEngine
 
         try
         {
+            if (Hold)
+            {
+                if (Points.Count > 0)
+                    Native.MoveCursor(Points[0].X, Points[0].Y);
+
+                Native.MouseDown(Button);
+                try
+                {
+                    while (_running)
+                        Thread.Sleep(20);
+                }
+                finally
+                {
+                    Native.MouseUp(Button);
+                }
+
+                total = 1;
+                return;
+            }
+
             while (_running)
             {
                 if (Points.Count > 0)
