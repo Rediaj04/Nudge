@@ -21,34 +21,6 @@ internal sealed partial class MainForm : Form
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
-    private static extern bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
-
-    private const uint NIM_MODIFY = 0x00000001;
-    private const uint NIF_INFO = 0x00000010;
-    private const uint NIIF_USER = 0x00000004;
-    private const uint NIIF_LARGE_ICON = 0x00000020;
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct NOTIFYICONDATA
-    {
-        public int cbSize;
-        public IntPtr hWnd;
-        public uint uID;
-        public uint uFlags;
-        public uint uCallbackMessage;
-        public IntPtr hIcon;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szTip;
-        public uint dwState;
-        public uint dwStateMask;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string szInfo;
-        public uint uTimeout;
-        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string szInfoTitle;
-        public uint dwInfoFlags;
-        public Guid guidItem;
-        public IntPtr hBalloonIcon;
-    }
-
     private readonly ClickerEngine _engine = new();
     private readonly MacroEngine _macro = new();
     private readonly ColorEngine _color = new();
@@ -58,6 +30,7 @@ internal sealed partial class MainForm : Form
     private Icon _appIcon = null!;
     private Icon _trayIcon = null!;
     private Image? _brandImage;
+    private ToastForm? _toast;
 
     private AppSettings _settings = new();
     private ProfileStore _profiles = ProfileStore.Load();
@@ -1228,48 +1201,24 @@ internal sealed partial class MainForm : Form
 
     private void ShowBackgroundNotification()
     {
-        string text = L.T("tray.background");
-
-        if (TryShowCustomBalloon("Nudge", text)) return;
-
-        _tray.ShowBalloonTip(3000, "Nudge", text, ToolTipIcon.None);
-    }
-
-    private bool TryShowCustomBalloon(string title, string text)
-    {
         try
         {
-            var flags = BindingFlags.NonPublic | BindingFlags.Instance;
-            var windowField = typeof(NotifyIcon).GetField("window", flags);
-            var idField = typeof(NotifyIcon).GetField("id", flags);
+            _toast?.Close();
 
-            if (windowField is null || idField is null) return false;
-
-            var window = windowField.GetValue(_tray) as NativeWindow;
-            int id = Convert.ToInt32(idField.GetValue(_tray));
-
-            if (window is null || window.Handle == IntPtr.Zero) return false;
-
-            var data = new NOTIFYICONDATA
+            var toast = new ToastForm("Nudge", L.T("tray.background"), _brandImage, RestoreFromTray);
+            toast.FormClosed += (_, _) =>
             {
-                cbSize = Marshal.SizeOf<NOTIFYICONDATA>(),
-                hWnd = window.Handle,
-                uID = (uint)id,
-                uFlags = NIF_INFO,
-                hIcon = IntPtr.Zero,
-                szTip = string.Empty,
-                szInfo = text,
-                uTimeout = 10000,
-                szInfoTitle = title,
-                dwInfoFlags = NIIF_USER | NIIF_LARGE_ICON,
-                hBalloonIcon = _appIcon.Handle,
+                if (ReferenceEquals(_toast, toast))
+                    _toast = null;
             };
 
-            return Shell_NotifyIcon(NIM_MODIFY, ref data);
+            _toast = toast;
+            toast.Show();
+            toast.BringToFront();
         }
         catch
         {
-            return false;
+            _tray.ShowBalloonTip(3000, "Nudge", L.T("tray.background"), ToolTipIcon.None);
         }
     }
 
@@ -1335,6 +1284,7 @@ internal sealed partial class MainForm : Form
 
         _captureTimer.Stop();
         _colorPickTimer.Stop();
+        _toast?.Close();
         _engine.Stop();
         _macro.StopPlayback();
         _macro.StopRecording();

@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "حذف الملف \"{0}\"؟",
   "color.pick3s": "اختيار اللون (3 ثوانٍ)",
   "status.active": "نشط: {0}",
-  "tray.background": "Nudge يعمل في الخلفية. انقر بالزر الأيسر على أيقونة شريط المهام لفتحه، وبالزر الأيمن للخروج.",
+  "tray.background": "يعمل في الخلفية. انقر بالزر الأيسر على الأيقونة لفتحه.",
   "nav.about": "حول",
   "page.about.title": "حول Nudge",
   "page.about.subtitle": "الشكر والترخيص وكيفية المساهمة.",

@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "删除配置“{0}”？",
   "color.pick3s": "选择颜色（3 秒）",
   "status.active": "运行中：{0}",
-  "tray.background": "Nudge 仍在后台运行。左键单击托盘图标打开；右键单击退出。",
+  "tray.background": "仍在后台运行。左键单击托盘图标打开。",
   "nav.about": "关于",
   "page.about.title": "关于 Nudge",
   "page.about.subtitle": "致谢、许可和如何贡献。",

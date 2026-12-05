@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "프로필 \"{0}\"을(를) 삭제할까요?",
   "color.pick3s": "색상 선택 (3초)",
   "status.active": "활성: {0}",
-  "tray.background": "Nudge가 백그라운드에서 실행 중입니다. 트레이 아이콘을 왼쪽 클릭하면 열리고, 오른쪽 클릭하면 종료됩니다.",
+  "tray.background": "백그라운드에서 실행 중입니다. 왼쪽 클릭으로 엽니다.",
   "nav.about": "정보",
   "page.about.title": "Nudge 정보",
   "page.about.subtitle": "크레딧, 라이선스 및 기여 방법.",
