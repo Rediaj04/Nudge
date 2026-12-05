@@ -1,8 +1,17 @@
 # Nudge
 
+**Español** · [English](README.en.md)
+
+[![build](https://github.com/Rediaj04/Nudge/actions/workflows/build.yml/badge.svg)](https://github.com/Rediaj04/Nudge/actions/workflows/build.yml)
+[![release](https://img.shields.io/github/v/release/Rediaj04/Nudge?label=release)](https://github.com/Rediaj04/Nudge/releases/latest)
+[![downloads](https://img.shields.io/github/downloads/Rediaj04/Nudge/total)](https://github.com/Rediaj04/Nudge/releases)
+[![license](https://img.shields.io/github/license/Rediaj04/Nudge)](LICENSE)
+[![.NET](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?logo=windows&logoColor=white)](#)
+
 <img src="docs/logo.png" width="96" alt="Nudge" />
 
-Automatizador de escritorio para Windows: ligero, portable y multi-idioma. Pensado para uso personal.
+Automatizador de escritorio para Windows: ligero, portable y multi-idioma. Código abierto bajo licencia MIT.
 
 Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 
@@ -17,22 +26,19 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - **Perfiles**: guarda y carga configuraciones completas (clic, macro, color y puntos).
 - **Modos simultáneos**: clic, macros y color pueden ejecutarse a la vez.
 - **Segundo plano**: minimizar es normal; la **X** oculta a la bandeja con un aviso.
-- **Acerca de**: créditos, licencia y cómo contribuir.
 - **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso minimizado.
 - **Tema claro, oscuro o automático** (sigue el tema de Windows en vivo).
 - **Barra de título personalizada** con logo, versión y controles propios (minimizar/cerrar), arrastrable.
 - **Interfaz redimensionable** arrastrando el vértice inferior derecho (tamaño mínimo 920×676).
 - **Perfil automático**: carga el último perfil usado al abrir y lo mantiene sincronizado al cerrar.
 - **Icono de bandeja adaptado**: N a 16–24 px y logo completo a 32+ px.
-- Se minimiza a la bandeja del sistema.
-- **Clic izquierdo en la bandeja** abre la ventana; clic derecho muestra Abrir/Salir.
+- **Clic izquierdo en la bandeja** abre la ventana; clic derecho muestra el menú.
 - **Aviso flotante** al ocultar, con el logo grande y acceso directo para abrir.
-- **Recuerda el tamaño y la posición** de la ventana entre sesiones.
+- **Recuerda el tamaño y la posición** de la ventana y la configuración entre sesiones.
 - **Instancia única**: abrir de nuevo Nudge restaura la ventana que ya está en la bandeja.
 - **Mantenimiento desde la bandeja**: abrir la carpeta de datos y restablecer ajustes con confirmación.
 - **Registro de errores** en `%APPDATA%\Nudge\logs` para diagnosticar fallos.
-- Recuerda la configuración entre sesiones.
-- Interfaz multi-idioma (español, inglés, chino, portugués, francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi).
+- Interfaz multi-idioma: español, inglés, chino, portugués, francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi.
 - Un único `.exe` autocontenido: no requiere instalar .NET.
 
 ## Capturas
@@ -97,7 +103,11 @@ El ejecutable portable queda en `dist/Nudge.exe`.
 dotnet test tests/Nudge.Tests/Nudge.Tests.csproj
 ```
 
-Cubren la integridad de las 12 traducciones, comparación de color, tiempos de macros, colocación de la ventana en pantalla, migración del tema y serialización de ajustes.
+Cubren la integridad de las 12 traducciones, comparación de color, tiempos de macros, colocación de la ventana en pantalla, migración del tema y serialización de ajustes. La CI ejecuta **Build + Test** en cada push y pull request.
+
+## Contribuir
+
+Abre un [issue](https://github.com/Rediaj04/Nudge/issues) o un pull request. Si envías código, ejecuta antes los tests y mantén el estilo del proyecto.
 
 ## Estructura
 
