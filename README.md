@@ -20,6 +20,8 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - **Acerca de**: créditos, licencia y cómo contribuir.
 - **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso minimizado.
 - **Tema claro u oscuro**, con detección automática del tema de Windows.
+- **Barra de título oscura** integrada con el tema de la app.
+- **Icono de bandeja adaptado**: N a 16–24 px y logo completo a 32+ px.
 - Se minimiza a la bandeja del sistema.
 - Recuerda la configuración entre sesiones.
 - Interfaz multi-idioma (español, inglés, chino, portugués, francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi).
