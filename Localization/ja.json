@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "プロファイル「{0}」を削除しますか？",
   "color.pick3s": "色を選択 (3 秒)",
   "status.active": "実行中: {0}",
-  "tray.background": "Nudge はバックグラウンドで実行中です。通知領域のアイコンから開くか終了できます。",
+  "tray.background": "Nudge はバックグラウンドで実行中です。通知領域のアイコンを左クリックで開く、右クリックで終了します。",
   "nav.about": "情報",
   "page.about.title": "Nudge について",
   "page.about.subtitle": "クレジット、ライセンス、貢献方法。",

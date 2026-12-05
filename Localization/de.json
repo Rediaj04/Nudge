@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "Profil \"{0}\" löschen?",
   "color.pick3s": "Farbe wählen (3 s)",
   "status.active": "Aktiv: {0}",
-  "tray.background": "Nudge läuft im Hintergrund weiter. Über das Infobereichssymbol öffnen oder beenden.",
+  "tray.background": "Nudge läuft im Hintergrund weiter. Linksklick auf das Infobereichssymbol zum Öffnen; Rechtsklick zum Beenden.",
   "nav.about": "Info",
   "page.about.title": "Über Nudge",
   "page.about.subtitle": "Danksagungen, Lizenz und Mitarbeit.",

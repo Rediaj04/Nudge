@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "Delete the profile \"{0}\"?",
   "color.pick3s": "Pick color (3 s)",
   "status.active": "Active: {0}",
-  "tray.background": "Nudge keeps running in the background. Use the tray icon to open it or exit.",
+  "tray.background": "Nudge is still running in the background. Left-click the tray icon to open it; right-click to exit.",
   "nav.about": "About",
   "page.about.title": "About Nudge",
   "page.about.subtitle": "Credits, license and how to contribute.",

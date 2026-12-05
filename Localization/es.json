@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "¿Eliminar el perfil \"{0}\"?",
   "color.pick3s": "Elegir color (3 s)",
   "status.active": "Activo: {0}",
-  "tray.background": "Nudge sigue ejecutándose en segundo plano. Usa el icono de la bandeja para abrirlo o salir.",
+  "tray.background": "Nudge sigue ejecutándose en segundo plano. Haz clic izquierdo en el icono de la bandeja para abrirlo; clic derecho para salir.",
   "nav.about": "Acerca de",
   "page.about.title": "Acerca de Nudge",
   "page.about.subtitle": "Créditos, licencia y cómo contribuir.",

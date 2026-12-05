@@ -102,7 +102,7 @@
   "profiles.confirmDelete": "Eliminare il profilo \"{0}\"?",
   "color.pick3s": "Scegli colore (3 s)",
   "status.active": "Attivo: {0}",
-  "tray.background": "Nudge continua in background. Usa l'icona nella barra delle applicazioni per aprirlo o uscire.",
+  "tray.background": "Nudge continua in background. Clic sinistro sull'icona della barra per aprirlo; clic destro per uscire.",
   "nav.about": "Info",
   "page.about.title": "Informazioni su Nudge",
   "page.about.subtitle": "Crediti, licenza e come contribuire.",

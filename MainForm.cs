@@ -21,6 +21,34 @@ internal sealed partial class MainForm : Form
     [DllImport("user32.dll")]
     private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+    private static extern bool Shell_NotifyIcon(uint message, ref NOTIFYICONDATA data);
+
+    private const uint NIM_MODIFY = 0x00000001;
+    private const uint NIF_INFO = 0x00000010;
+    private const uint NIIF_USER = 0x00000004;
+    private const uint NIIF_LARGE_ICON = 0x00000020;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    private struct NOTIFYICONDATA
+    {
+        public int cbSize;
+        public IntPtr hWnd;
+        public uint uID;
+        public uint uFlags;
+        public uint uCallbackMessage;
+        public IntPtr hIcon;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string szTip;
+        public uint dwState;
+        public uint dwStateMask;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)] public string szInfo;
+        public uint uTimeout;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 64)] public string szInfoTitle;
+        public uint dwInfoFlags;
+        public Guid guidItem;
+        public IntPtr hBalloonIcon;
+    }
+
     private readonly ClickerEngine _engine = new();
     private readonly MacroEngine _macro = new();
     private readonly ColorEngine _color = new();
@@ -1198,6 +1226,53 @@ internal sealed partial class MainForm : Form
         Activate();
     }
 
+    private void ShowBackgroundNotification()
+    {
+        string text = L.T("tray.background");
+
+        if (TryShowCustomBalloon("Nudge", text)) return;
+
+        _tray.ShowBalloonTip(3000, "Nudge", text, ToolTipIcon.None);
+    }
+
+    private bool TryShowCustomBalloon(string title, string text)
+    {
+        try
+        {
+            var flags = BindingFlags.NonPublic | BindingFlags.Instance;
+            var windowField = typeof(NotifyIcon).GetField("window", flags);
+            var idField = typeof(NotifyIcon).GetField("id", flags);
+
+            if (windowField is null || idField is null) return false;
+
+            var window = windowField.GetValue(_tray) as NativeWindow;
+            int id = Convert.ToInt32(idField.GetValue(_tray));
+
+            if (window is null || window.Handle == IntPtr.Zero) return false;
+
+            var data = new NOTIFYICONDATA
+            {
+                cbSize = Marshal.SizeOf<NOTIFYICONDATA>(),
+                hWnd = window.Handle,
+                uID = (uint)id,
+                uFlags = NIF_INFO,
+                hIcon = IntPtr.Zero,
+                szTip = string.Empty,
+                szInfo = text,
+                uTimeout = 10000,
+                szInfoTitle = title,
+                dwInfoFlags = NIIF_USER | NIIF_LARGE_ICON,
+                hBalloonIcon = _appIcon.Handle,
+            };
+
+            return Shell_NotifyIcon(NIM_MODIFY, ref data);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private void Post(Action action)
     {
         if (IsDisposed || !IsHandleCreated) return;
@@ -1254,7 +1329,7 @@ internal sealed partial class MainForm : Form
         {
             e.Cancel = true;
             Hide();
-            _tray.ShowBalloonTip(3000, "Nudge", L.T("tray.background"), ToolTipIcon.Info);
+            ShowBackgroundNotification();
             return;
         }
 
