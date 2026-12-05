@@ -10,7 +10,7 @@
     <RootNamespace>Nudge</RootNamespace>
     <Product>Nudge</Product>
     <AssemblyTitle>Nudge</AssemblyTitle>
-    <Version>1.4.0</Version>
+    <Version>1.4.1</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>

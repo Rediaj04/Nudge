@@ -25,6 +25,7 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - **Perfil automático**: carga el último perfil usado al abrir y lo mantiene sincronizado al cerrar.
 - **Icono de bandeja adaptado**: N a 16–24 px y logo completo a 32+ px.
 - Se minimiza a la bandeja del sistema.
+- **Clic izquierdo en la bandeja** abre la ventana; clic derecho muestra Abrir/Salir.
 - Recuerda la configuración entre sesiones.
 - Interfaz multi-idioma (español, inglés, chino, portugués, francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi).
 - Un único `.exe` autocontenido: no requiere instalar .NET.

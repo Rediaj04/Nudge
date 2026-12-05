@@ -1177,6 +1177,11 @@ internal sealed partial class MainForm : Form
             ContextMenuStrip = menu,
         };
         _tray.DoubleClick += (_, _) => RestoreFromTray();
+        _tray.MouseClick += (_, e) =>
+        {
+            if (e.Button == MouseButtons.Left)
+                RestoreFromTray();
+        };
 
         _trayOpen = open;
         _trayExit = exit;
