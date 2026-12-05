@@ -15,6 +15,7 @@ internal sealed partial class MainForm
     private Button _colorSelectBtn = null!;
     private Button _colorFullBtn = null!;
     private Button _colorPickBtn = null!;
+    private Button _colorPick3sBtn = null!;
     private Button _colorStartBtn = null!;
     private Panel _colorSwatch = null!;
     private Label _colorHex = null!;
@@ -29,6 +30,8 @@ internal sealed partial class MainForm
     private Label _colorScanLabel = null!;
 
     private Color _targetColor = Color.Red;
+    private readonly System.Windows.Forms.Timer _colorPickTimer = new();
+    private int _colorPickSeconds;
 
     private void BuildColorPage()
     {
@@ -59,6 +62,7 @@ internal sealed partial class MainForm
             BackColor = _targetColor,
         };
         _colorPickBtn = NewButton(string.Empty, 96, 40, 180, 30);
+        _colorPick3sBtn = NewButton(string.Empty, 96, 76, 180, 28);
         _colorTargetLabel = FieldLabel(string.Empty, 300, 46);
         _colorTolerance = NewNumber(396, 42, 80, 0, 255, 24);
         _colorHex = new Label
@@ -72,7 +76,7 @@ internal sealed partial class MainForm
         };
         color.Controls.AddRange(new Control[]
         {
-            _colorSwatch, _colorPickBtn, _colorTargetLabel, _colorTolerance, _colorHex,
+            _colorSwatch, _colorPickBtn, _colorPick3sBtn, _colorTargetLabel, _colorTolerance, _colorHex,
         });
 
         var action = NewCard(_colorPage, "color.action", 0, 276, 672, 120);
@@ -123,9 +127,13 @@ internal sealed partial class MainForm
 
     private void WireColorEvents()
     {
+        _colorPickTimer.Interval = 1000;
+        _colorPickTimer.Tick += ColorPickTick;
+
         _colorSelectBtn.Click += (_, _) => SelectColorRegion();
         _colorFullBtn.Click += (_, _) => UseFullScreen();
         _colorPickBtn.Click += (_, _) => BeginColorPick();
+        _colorPick3sBtn.Click += (_, _) => BeginColorPick3s();
         _colorStartBtn.Click += (_, _) => ToggleColor();
 
         _color.Found += point => Post(() =>
@@ -137,7 +145,10 @@ internal sealed partial class MainForm
         {
             SetColorRunningUi(false);
             SetStatus(L.T("status.ready"));
+            UpdateRunningIndicator();
         });
+
+        FormClosing += (_, _) => _colorPickTimer.Stop();
     }
 
     private void ApplyColorLanguage()
@@ -152,6 +163,8 @@ internal sealed partial class MainForm
         _colorSelectBtn.Text = L.T("color.select");
         _colorFullBtn.Text = L.T("color.fullscreen");
         _colorPickBtn.Text = L.T("color.pick");
+        if (!_colorPickTimer.Enabled)
+            _colorPick3sBtn.Text = L.T("color.pick3s");
         _colorStopCheck.Text = L.T("color.stopWhenFound");
         _colorStartBtn.Text = _color.IsRunning ? L.T("stop") : L.T("start");
 
@@ -198,11 +211,43 @@ internal sealed partial class MainForm
         UpdateColorUi();
     }
 
+    private void BeginColorPick3s()
+    {
+        if (_color.IsRunning || _colorPickTimer.Enabled) return;
+
+        _colorPickSeconds = 3;
+        _colorPick3sBtn.Enabled = false;
+        _colorPick3sBtn.Text = L.T("position.capturing", _colorPickSeconds);
+        _colorPickTimer.Start();
+    }
+
+    private void ColorPickTick(object? sender, EventArgs e)
+    {
+        _colorPickSeconds--;
+
+        if (_colorPickSeconds > 0)
+        {
+            _colorPick3sBtn.Text = L.T("position.capturing", _colorPickSeconds);
+            return;
+        }
+
+        _colorPickTimer.Stop();
+        _colorPick3sBtn.Enabled = !_color.IsRunning;
+        _colorPick3sBtn.Text = L.T("color.pick3s");
+
+        if (Native.TryGetCursor(out var cursor) && ColorEngine.PickPixel(cursor.X, cursor.Y) is Color picked)
+        {
+            _targetColor = picked;
+            UpdateColorUi();
+        }
+    }
+
     private void ToggleColor()
     {
         if (_color.IsRunning)
         {
             _color.Stop();
+            UpdateRunningIndicator();
             return;
         }
 
@@ -229,6 +274,7 @@ internal sealed partial class MainForm
         _colorStatus.Text = L.T("color.searching");
         SetStatus(L.T("color.searching"));
         _color.Start();
+        UpdateRunningIndicator();
     }
 
     private void SetColorRunningUi(bool running)
@@ -246,6 +292,7 @@ internal sealed partial class MainForm
         _colorSelectBtn.Enabled = !running;
         _colorFullBtn.Enabled = !running;
         _colorPickBtn.Enabled = !running;
+        _colorPick3sBtn.Enabled = !running;
         _colorButton.Enabled = !running;
         _colorStopCheck.Enabled = !running;
     }

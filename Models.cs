@@ -33,7 +33,7 @@ internal sealed class ColorSettings
     public int Tolerance { get; set; } = 24;
     public int IntervalMs { get; set; } = 250;
     public int ButtonIndex { get; set; }
-    public bool StopWhenFound { get; set; } = true;
+    public bool StopWhenFound { get; set; }
 }
 
 internal sealed class Profile

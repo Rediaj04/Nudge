@@ -24,6 +24,7 @@ internal sealed partial class MainForm : Form
     private Label _pageTitle = null!;
     private Label _pageSubtitle = null!;
     private Label _statusLabel = null!;
+    private Label _activeLabel = null!;
     private SelectorButton _languageButton = null!;
     private CheckBox _themeCheck = null!;
     private Button[] _navButtons = Array.Empty<Button>();
@@ -60,6 +61,7 @@ internal sealed partial class MainForm : Form
     private bool _capturingHotkey;
     private bool _loading;
     private bool _dark;
+    private bool _reallyExit;
     private Keys _hotkeyKey = Keys.F6;
     private uint _hotkeyModifiers;
     private string _languageCode = "en";
@@ -91,10 +93,11 @@ internal sealed partial class MainForm : Form
         BuildMacroPage();
         BuildColorPage();
         BuildProfilesPage();
+        BuildAboutPage();
 
-        _pages = new[] { _clickPage, _macroPage, _colorPage, _profilesPage };
-        _pageTitleKeys = new[] { "page.click.title", "page.macros.title", "page.color.title", "page.profiles.title" };
-        _pageSubtitleKeys = new[] { "page.click.subtitle", "page.macros.subtitle", "page.color.subtitle", "page.profiles.subtitle" };
+        _pages = new[] { _clickPage, _macroPage, _colorPage, _profilesPage, _aboutPage };
+        _pageTitleKeys = new[] { "page.click.title", "page.macros.title", "page.color.title", "page.profiles.title", "page.about.title" };
+        _pageSubtitleKeys = new[] { "page.click.subtitle", "page.macros.subtitle", "page.color.subtitle", "page.profiles.subtitle", "page.about.subtitle" };
 
         SetupTray();
         WireEvents();
@@ -149,7 +152,7 @@ internal sealed partial class MainForm : Form
         _sidebar.Controls.Add(subtitle);
         _sidebarSubtitle = subtitle;
 
-        var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles" };
+        var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles", "nav.about" };
         _navButtons = new Button[navKeys.Length];
 
         for (int i = 0; i < navKeys.Length; i++)
@@ -185,6 +188,17 @@ internal sealed partial class MainForm : Form
         };
         _sidebar.Controls.Add(_statusLabel);
 
+        _activeLabel = new Label
+        {
+            Text = string.Empty,
+            Tag = "muted",
+            Location = new Point(18, 466),
+            Size = new Size(164, 30),
+            ForeColor = Theme.Muted,
+            Font = new Font("Segoe UI", 8.25f),
+        };
+        _sidebar.Controls.Add(_activeLabel);
+
         _languageButton = new SelectorButton
         {
             Location = new Point(14, 556),
@@ -208,7 +222,7 @@ internal sealed partial class MainForm : Form
 
         var version = new Label
         {
-            Text = "v1.2.2",
+            Text = "v" + VersionText,
             Tag = "muted",
             Location = new Point(18, 618),
             AutoSize = true,
@@ -453,10 +467,6 @@ internal sealed partial class MainForm : Form
 
     private void ShowPage(int index)
     {
-        if (index != _pageIndex
-            && (_engine.IsRunning || _color.IsRunning || _macro.IsPlaying || _macro.IsRecording))
-            return;
-
         _pageIndex = index;
 
         for (int i = 0; i < _pages.Length; i++)
@@ -490,6 +500,25 @@ internal sealed partial class MainForm : Form
 
     private void SetStatus(string text) => _statusLabel.Text = text;
 
+    private void UpdateRunningIndicator()
+    {
+        var parts = new List<string>();
+
+        if (_engine.IsRunning) parts.Add(L.T("nav.click"));
+        if (_macro.IsRecording || _macro.IsPlaying) parts.Add(L.T("nav.macros"));
+        if (_color.IsRunning) parts.Add(L.T("nav.color"));
+
+        _activeLabel.Text = parts.Count == 0
+            ? string.Empty
+            : L.T("status.active", string.Join(", ", parts));
+
+        string trayText = parts.Count == 0
+            ? "Nudge"
+            : "Nudge · " + string.Join(", ", parts);
+
+        _tray.Text = trayText.Length > 63 ? trayText[..63] : trayText;
+    }
+
     // ------------------------------------------------------------ idiomas
 
     private void ApplyLanguage(string code)
@@ -503,7 +532,7 @@ internal sealed partial class MainForm : Form
         _clicksLabel.Text = L.T("repeat.clicks");
         _hotkeyHint.Text = L.T("hotkey.hint");
 
-        var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles" };
+        var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles", "nav.about" };
         for (int i = 0; i < _navButtons.Length; i++)
             _navButtons[i].Text = L.T(navKeys[i]);
 
@@ -527,6 +556,7 @@ internal sealed partial class MainForm : Form
         ApplyMacroLanguage();
         ApplyColorLanguage();
         ApplyProfilesLanguage();
+        ApplyAboutLanguage();
 
         if (_tray is not null)
         {
@@ -536,6 +566,7 @@ internal sealed partial class MainForm : Form
 
         UpdateHotkeyUi();
         RefreshPoints();
+        UpdateRunningIndicator();
 
         _pageTitle.Text = L.T(_pageTitleKeys[_pageIndex]);
         _pageSubtitle.Text = L.T(_pageSubtitleKeys[_pageIndex]);
@@ -616,6 +647,14 @@ internal sealed partial class MainForm : Form
                         "swatch" => panel.BackColor,
                         _ => Theme.Card,
                     };
+                    break;
+
+                case LinkLabel link:
+                    link.BackColor = Color.Transparent;
+                    link.ForeColor = Theme.Text;
+                    link.LinkColor = Theme.Accent;
+                    link.ActiveLinkColor = Theme.AccentHover;
+                    link.VisitedLinkColor = Theme.Accent;
                     break;
 
                 case Label:
@@ -895,6 +934,7 @@ internal sealed partial class MainForm : Form
         SetClickRunningUi(true);
         SetStatus(L.T("status.running"));
         _engine.Start();
+        UpdateRunningIndicator();
     }
 
     private void SetClickRunningUi(bool running)
@@ -923,7 +963,6 @@ internal sealed partial class MainForm : Form
         Post(() =>
         {
             SetStatus(L.T("status.runningCount", total));
-            _tray.Text = $"Nudge · {total}";
         });
     }
 
@@ -933,7 +972,7 @@ internal sealed partial class MainForm : Form
         {
             SetClickRunningUi(false);
             SetStatus(L.T("status.stopped", total));
-            _tray.Text = "Nudge";
+            UpdateRunningIndicator();
         });
     }
 
@@ -988,7 +1027,11 @@ internal sealed partial class MainForm : Form
         var open = new ToolStripMenuItem();
         open.Click += (_, _) => RestoreFromTray();
         var exit = new ToolStripMenuItem();
-        exit.Click += (_, _) => Close();
+        exit.Click += (_, _) =>
+        {
+            _reallyExit = true;
+            Close();
+        };
 
         menu.Items.Add(open);
         menu.Items.Add(new ToolStripSeparator());
@@ -1067,17 +1110,18 @@ internal sealed partial class MainForm : Form
         ActiveControl = null;
     }
 
-    protected override void OnResize(EventArgs e)
-    {
-        base.OnResize(e);
-
-        if (WindowState == FormWindowState.Minimized)
-            Hide();
-    }
-
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
+        if (!_reallyExit)
+        {
+            e.Cancel = true;
+            Hide();
+            _tray.ShowBalloonTip(3000, "Nudge", L.T("tray.background"), ToolTipIcon.Info);
+            return;
+        }
+
         _captureTimer.Stop();
+        _colorPickTimer.Stop();
         _engine.Stop();
         _macro.StopPlayback();
         _macro.StopRecording();
@@ -1167,6 +1211,8 @@ internal sealed partial class MainForm : Form
 
     private static decimal Clamp(decimal value, NumericUpDown box)
         => Math.Min(box.Maximum, Math.Max(box.Minimum, value));
+
+    private static string VersionText => Application.ProductVersion.Split('+')[0];
 
     private static void MigrateLegacy(AppSettings settings)
     {

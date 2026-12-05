@@ -240,6 +240,7 @@ internal sealed partial class MainForm
         _macroRecordBtn.Enabled = !_macro.IsPlaying;
         _macroPlayBtn.Enabled = !_macro.IsRecording;
         _macroClearBtn.Enabled = !_macro.IsRecording && !_macro.IsPlaying;
+        UpdateRunningIndicator();
     }
 
     private void RefreshMacroList()
