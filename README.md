@@ -20,7 +20,8 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - **Acerca de**: créditos, licencia y cómo contribuir.
 - **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso minimizado.
 - **Tema claro u oscuro**, con detección automática del tema de Windows.
-- **Barra de título oscura** integrada con el tema de la app.
+- **Barra de título personalizada** con logo, versión y controles propios (minimizar/cerrar).
+- **Perfil automático**: carga el último perfil usado al abrir y lo mantiene sincronizado al cerrar.
 - **Icono de bandeja adaptado**: N a 16–24 px y logo completo a 32+ px.
 - Se minimiza a la bandeja del sistema.
 - Recuerda la configuración entre sesiones.
