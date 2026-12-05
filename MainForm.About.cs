@@ -26,7 +26,7 @@ internal sealed partial class MainForm
         {
             Text = string.Empty,
             Location = new Point(16, 32),
-            Size = new Size(640, 52),
+            Size = new Size(550, 52),
             Font = new Font("Segoe UI", 9.5f),
         };
 
@@ -51,6 +51,19 @@ internal sealed partial class MainForm
         };
 
         about.Controls.AddRange(new Control[] { _aboutDescription, _aboutVersion, _aboutLicense });
+
+        if (_brandImage is not null)
+        {
+            var logo = new PictureBox
+            {
+                Image = _brandImage,
+                Location = new Point(584, 32),
+                Size = new Size(72, 72),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent,
+            };
+            about.Controls.Add(logo);
+        }
 
         var credits = NewCard(_aboutPage, "about.creditsCard", 0, 180, 672, 150);
 

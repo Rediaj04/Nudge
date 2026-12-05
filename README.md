@@ -1,5 +1,7 @@
 # Nudge
 
+<img src="docs/logo.png" width="96" alt="Nudge" />
+
 Automatizador de escritorio para Windows: ligero, portable y multi-idioma. Pensado para uso personal.
 
 Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.

@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
 
 namespace Nudge;
@@ -13,6 +14,9 @@ internal sealed partial class MainForm : Form
     private readonly ColorEngine _color = new();
     private readonly System.Windows.Forms.Timer _captureTimer = new();
     private readonly List<Point> _points = new();
+
+    private Icon _appIcon = null!;
+    private Image? _brandImage;
 
     private AppSettings _settings = new();
     private ProfileStore _profiles = ProfileStore.Load();
@@ -72,6 +76,9 @@ internal sealed partial class MainForm : Form
         _dark = AppSettingsStore.Exists ? _settings.Dark : SystemPrefersDark();
         Theme.Dark = _dark;
 
+        _appIcon = LoadAppIcon();
+        _brandImage = LoadBrandImage();
+
         if (AppSettingsStore.Exists && L.IsSupported(_settings.Language))
             _languageCode = _settings.Language;
         else
@@ -86,7 +93,7 @@ internal sealed partial class MainForm : Form
         ClientSize = new Size(920, 640);
         BackColor = Theme.Back;
         Font = new Font("Segoe UI", 9.75f);
-        Icon = SystemIcons.Application;
+        Icon = _appIcon;
 
         BuildShell();
         BuildClickPage();
@@ -136,9 +143,22 @@ internal sealed partial class MainForm : Form
             Font = new Font("Segoe UI", 20f, FontStyle.Bold),
             ForeColor = Theme.Text,
             AutoSize = true,
-            Location = new Point(18, 14),
+            Location = new Point(70, 10),
         };
         _sidebar.Controls.Add(brand);
+
+        if (_brandImage is not null)
+        {
+            var logo = new PictureBox
+            {
+                Image = _brandImage,
+                Location = new Point(16, 8),
+                Size = new Size(46, 46),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent,
+            };
+            _sidebar.Controls.Add(logo);
+        }
 
         var subtitle = new Label
         {
@@ -147,7 +167,7 @@ internal sealed partial class MainForm : Form
             Font = new Font("Segoe UI", 9f),
             ForeColor = Theme.Muted,
             AutoSize = true,
-            Location = new Point(20, 46),
+            Location = new Point(72, 44),
         };
         _sidebar.Controls.Add(subtitle);
         _sidebarSubtitle = subtitle;
@@ -1039,7 +1059,7 @@ internal sealed partial class MainForm : Form
 
         _tray = new NotifyIcon
         {
-            Icon = SystemIcons.Application,
+            Icon = _appIcon,
             Text = "Nudge",
             Visible = true,
             ContextMenuStrip = menu,
@@ -1213,6 +1233,53 @@ internal sealed partial class MainForm : Form
         => Math.Min(box.Maximum, Math.Max(box.Minimum, value));
 
     private static string VersionText => Application.ProductVersion.Split('+')[0];
+
+    private static Icon LoadAppIcon()
+    {
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly()
+                .GetManifestResourceStream("Nudge.app.ico");
+
+            if (stream is not null)
+                return (Icon)new Icon(stream).Clone();
+        }
+        catch
+        {
+            // seguimos con el icono del ejecutable
+        }
+
+        try
+        {
+            var icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            if (icon is not null)
+                return icon;
+        }
+        catch
+        {
+            // seguimos con el icono del sistema
+        }
+
+        return (Icon)SystemIcons.Application.Clone();
+    }
+
+    private static Image? LoadBrandImage()
+    {
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly()
+                .GetManifestResourceStream("Nudge.docs.logo.png");
+
+            if (stream is null) return null;
+
+            using var image = Image.FromStream(stream);
+            return new Bitmap(image);
+        }
+        catch
+        {
+            return null;
+        }
+    }
 
     private static void MigrateLegacy(AppSettings settings)
     {
