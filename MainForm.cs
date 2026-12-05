@@ -42,6 +42,7 @@ internal sealed partial class MainForm : Form
     private Panel _pageHost = null!;
     private Button _minimizeBtn = null!;
     private Button _closeBtn = null!;
+    private Panel _resizeGrip = null!;
     private Label _pageTitle = null!;
     private Label _pageSubtitle = null!;
     private Label _statusLabel = null!;
@@ -83,6 +84,9 @@ internal sealed partial class MainForm : Form
     private bool _loading;
     private bool _dark;
     private bool _reallyExit;
+    private bool _resizing;
+    private Point _resizeStartCursor;
+    private Size _resizeStartSize;
     private Keys _hotkeyKey = Keys.F6;
     private uint _hotkeyModifiers;
     private string _languageCode = "en";
@@ -109,6 +113,7 @@ internal sealed partial class MainForm : Form
         KeyPreview = true;
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(920, 676);
+        MinimumSize = new Size(920, 676);
         Padding = new Padding(1);
         BackColor = Theme.Border;
         DoubleBuffered = true;
@@ -144,6 +149,7 @@ internal sealed partial class MainForm : Form
         _shell = new Panel
         {
             Dock = DockStyle.Fill,
+            Size = new Size(918, 638),
             Tag = "shell",
             BackColor = Theme.Back,
         };
@@ -152,6 +158,7 @@ internal sealed partial class MainForm : Form
         _content = new Panel
         {
             Dock = DockStyle.Fill,
+            Size = new Size(718, 638),
             Tag = "content",
             BackColor = Theme.Back,
         };
@@ -161,6 +168,7 @@ internal sealed partial class MainForm : Form
         {
             Dock = DockStyle.Left,
             Width = 200,
+            Height = 638,
             Tag = "sidebar",
             BackColor = Theme.Card,
         };
@@ -169,6 +177,7 @@ internal sealed partial class MainForm : Form
         _titleBar = new Panel
         {
             Dock = DockStyle.Top,
+            Width = 918,
             Height = 36,
             Tag = "titlebar",
             BackColor = Theme.Card,
@@ -273,6 +282,7 @@ internal sealed partial class MainForm : Form
             Font = new Font("Segoe UI", 8.75f),
         };
         _sidebar.Controls.Add(_statusLabel);
+        _statusLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
         _activeLabel = new Label
         {
@@ -284,6 +294,7 @@ internal sealed partial class MainForm : Form
             Font = new Font("Segoe UI", 8.25f),
         };
         _sidebar.Controls.Add(_activeLabel);
+        _activeLabel.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
         _languageButton = new SelectorButton
         {
@@ -295,6 +306,7 @@ internal sealed partial class MainForm : Form
         _languageButton.SetItems(L.Languages.Select(l => l.NativeName).ToArray());
         _languageButton.Select(0, false);
         _sidebar.Controls.Add(_languageButton);
+        _languageButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
         _themeCheck = new CheckBox
         {
@@ -305,6 +317,7 @@ internal sealed partial class MainForm : Form
             Checked = _dark,
         };
         _sidebar.Controls.Add(_themeCheck);
+        _themeCheck.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
         _pageTitle = new Label
         {
@@ -341,8 +354,30 @@ internal sealed partial class MainForm : Form
             Size = new Size(688, 540),
             Tag = "page",
             BackColor = Theme.Back,
+            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
         };
         _content.Controls.Add(_pageHost);
+
+        _resizeGrip = new Panel
+        {
+            Size = new Size(16, 16),
+            Location = new Point(ClientSize.Width - 17, ClientSize.Height - 17),
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+            Tag = "grip",
+            BackColor = Theme.Back,
+            Cursor = Cursors.SizeNWSE,
+        };
+        _resizeGrip.Paint += (_, e) =>
+        {
+            using var pen = new Pen(Theme.Muted);
+            e.Graphics.DrawLine(pen, 5, 13, 13, 5);
+            e.Graphics.DrawLine(pen, 9, 13, 13, 9);
+        };
+        _resizeGrip.MouseDown += ResizeGripMouseDown;
+        _resizeGrip.MouseMove += ResizeGripMouseMove;
+        _resizeGrip.MouseUp += ResizeGripMouseUp;
+        Controls.Add(_resizeGrip);
+        _resizeGrip.BringToFront();
     }
 
 
@@ -353,6 +388,7 @@ internal sealed partial class MainForm : Form
         _clickPage = NewPage();
 
         var interval = NewCard(_clickPage, "interval.group", 0, 0, 672, 78);
+        interval.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _hours = NewNumber(16, 34, 130, 0, 99, 0);
         _minutes = NewNumber(164, 34, 130, 0, 59, 0);
         _seconds = NewNumber(312, 34, 130, 0, 59, 0);
@@ -364,6 +400,7 @@ internal sealed partial class MainForm : Form
         });
 
         var click = NewCard(_clickPage, "mouse.group", 0, 90, 672, 78);
+        click.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _buttonButton = new SelectorButton
         {
             Location = new Point(16, 34),
@@ -377,6 +414,7 @@ internal sealed partial class MainForm : Form
         click.Controls.AddRange(new Control[] { _buttonButton, _typeButton });
 
         var repeat = NewCard(_clickPage, "repeat.group", 0, 180, 672, 78);
+        repeat.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _limitCheck = new CheckBox
         {
             Text = string.Empty,
@@ -396,6 +434,7 @@ internal sealed partial class MainForm : Form
         repeat.Controls.AddRange(new Control[] { _limitCheck, _limitCount, _clicksLabel });
 
         var points = NewCard(_clickPage, "points.group", 0, 270, 672, 160);
+        points.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _pointsBox = new ListBox
         {
             Location = new Point(16, 32),
@@ -404,6 +443,7 @@ internal sealed partial class MainForm : Form
             IntegralHeight = false,
             Font = new Font("Segoe UI", 9.5f),
         };
+        _pointsBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _pointsHint = new Label
         {
             Location = new Point(16, 32),
@@ -414,16 +454,22 @@ internal sealed partial class MainForm : Form
             Tag = "inputbox",
             ForeColor = Theme.Muted,
         };
+        _pointsHint.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _addPointClickBtn = NewButton(string.Empty, 456, 28, 200, 28);
+        _addPointClickBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _addPointBtn = NewButton(string.Empty, 456, 60, 200, 28);
+        _addPointBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _removePointBtn = NewButton(string.Empty, 456, 92, 200, 28);
+        _removePointBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _clearPointBtn = NewButton(string.Empty, 456, 124, 200, 28);
+        _clearPointBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         points.Controls.AddRange(new Control[]
         {
             _pointsHint, _pointsBox, _addPointClickBtn, _addPointBtn, _removePointBtn, _clearPointBtn,
         });
 
         var hotkey = NewCard(_clickPage, "hotkey.group", 0, 452, 360, 72);
+        hotkey.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
         _hotkeyBtn = NewButton(string.Empty, 16, 32, 150, 30);
         _hotkeyHint = new Label
         {
@@ -450,6 +496,7 @@ internal sealed partial class MainForm : Form
         };
         _startBtn.FlatAppearance.BorderSize = 0;
         _startBtn.FlatAppearance.MouseOverBackColor = Theme.AccentHover;
+        _startBtn.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _clickPage.Controls.Add(_startBtn);
     }
 
@@ -461,6 +508,7 @@ internal sealed partial class MainForm : Form
         {
             Location = new Point(0, 0),
             Size = new Size(688, 540),
+            Dock = DockStyle.Fill,
             Tag = "page",
             BackColor = Theme.Back,
             Visible = false,
@@ -718,6 +766,7 @@ internal sealed partial class MainForm : Form
                     panel.BackColor = (panel.Tag as string) switch
                     {
                         "page" or "content" or "shell" => Theme.Back,
+                        "grip" => Theme.Back,
                         "divider" => Theme.Border,
                         "swatch" => panel.BackColor,
                         _ => Theme.Card,
@@ -1356,6 +1405,35 @@ internal sealed partial class MainForm : Form
 
         ReleaseCapture();
         SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+    }
+
+    private void ResizeGripMouseDown(object? sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+
+        _resizing = true;
+        _resizeStartCursor = Cursor.Position;
+        _resizeStartSize = Size;
+        _resizeGrip.Capture = true;
+    }
+
+    private void ResizeGripMouseMove(object? sender, MouseEventArgs e)
+    {
+        if (!_resizing) return;
+
+        var delta = new Size(
+            Cursor.Position.X - _resizeStartCursor.X,
+            Cursor.Position.Y - _resizeStartCursor.Y);
+
+        Size = new Size(
+            Math.Max(MinimumSize.Width, _resizeStartSize.Width + delta.Width),
+            Math.Max(MinimumSize.Height, _resizeStartSize.Height + delta.Height));
+    }
+
+    private void ResizeGripMouseUp(object? sender, MouseEventArgs e)
+    {
+        _resizing = false;
+        _resizeGrip.Capture = false;
     }
 
     protected override CreateParams CreateParams

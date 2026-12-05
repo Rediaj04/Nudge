@@ -21,6 +21,7 @@ internal sealed partial class MainForm
         _aboutPage = NewPage();
 
         var about = NewCard(_aboutPage, "about.aboutCard", 0, 0, 672, 170);
+        about.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
         _aboutDescription = new Label
         {
@@ -61,11 +62,13 @@ internal sealed partial class MainForm
                 Size = new Size(72, 72),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = Color.Transparent,
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
             };
             about.Controls.Add(logo);
         }
 
         var credits = NewCard(_aboutPage, "about.creditsCard", 0, 180, 672, 150);
+        credits.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
         _aboutCreated = new Label
         {
@@ -88,6 +91,7 @@ internal sealed partial class MainForm
         credits.Controls.AddRange(new Control[] { _aboutCreated, _aboutThanks });
 
         var contribute = NewCard(_aboutPage, "about.contributeCard", 0, 340, 672, 180);
+        contribute.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
 
         _aboutContribute = new Label
         {

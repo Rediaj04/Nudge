@@ -38,6 +38,7 @@ internal sealed partial class MainForm
         _colorPage = NewPage();
 
         var zone = NewCard(_colorPage, "color.zone", 0, 0, 672, 136);
+        zone.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _colorXLabel = FieldLabel(string.Empty, 16, 32);
         _colorYLabel = FieldLabel(string.Empty, 120, 32);
         _colorWidthLabel = FieldLabel(string.Empty, 224, 32);
@@ -53,6 +54,7 @@ internal sealed partial class MainForm
         zone.Controls.AddRange(new Control[] { _colorX, _colorY, _colorW, _colorH, _colorSelectBtn, _colorFullBtn });
 
         var color = NewCard(_colorPage, "color.target", 0, 146, 672, 120);
+        color.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _colorSwatch = new Panel
         {
             Location = new Point(16, 40),
@@ -80,6 +82,7 @@ internal sealed partial class MainForm
         });
 
         var action = NewCard(_colorPage, "color.action", 0, 276, 672, 120);
+        action.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _colorScanLabel = FieldLabel(string.Empty, 16, 44);
         action.Controls.Add(_colorScanLabel);
         _colorInterval = NewNumber(140, 40, 110, 20, 60_000, 250);
@@ -95,6 +98,7 @@ internal sealed partial class MainForm
             Size = new Size(672, 20),
             ForeColor = Theme.Muted,
             Font = new Font("Segoe UI", 8.75f),
+            Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
         };
         _colorPage.Controls.Add(_colorStatus);
 
@@ -112,6 +116,7 @@ internal sealed partial class MainForm
         };
         _colorStartBtn.FlatAppearance.BorderSize = 0;
         _colorStartBtn.FlatAppearance.MouseOverBackColor = Theme.AccentHover;
+        _colorStartBtn.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _colorPage.Controls.Add(_colorStartBtn);
     }
 

@@ -24,6 +24,7 @@ internal sealed partial class MainForm
         _macroPage = NewPage();
 
         var recording = NewCard(_macroPage, "macro.recordCard", 0, 0, 672, 120);
+        recording.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
         _macroRecordBtn = NewButton(string.Empty, 16, 38, 150, 34);
         _macroClearBtn = NewButton(string.Empty, 180, 38, 150, 34);
         _macroPauseBtn = NewButton(string.Empty, 344, 38, 140, 34);
@@ -49,6 +50,7 @@ internal sealed partial class MainForm
         recording.Controls.AddRange(new Control[] { _macroRecordBtn, _macroClearBtn, _macroPauseBtn, _macroCountLabel, hint });
 
         var events = NewCard(_macroPage, "macro.eventsCard", 0, 130, 672, 240);
+        events.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _macroEventsBox = new ListBox
         {
             Location = new Point(16, 32),
@@ -58,9 +60,11 @@ internal sealed partial class MainForm
             Font = new Font("Consolas", 8.75f),
             HorizontalScrollbar = true,
         };
+        _macroEventsBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         events.Controls.Add(_macroEventsBox);
 
         var playback = NewCard(_macroPage, "macro.playCard", 0, 380, 672, 150);
+        playback.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _macroPlayBtn = NewButton(string.Empty, 16, 38, 150, 34);
         _macroLoopCheck = new CheckBox
         {

@@ -19,6 +19,7 @@ internal sealed partial class MainForm
         _profilesPage = NewPage();
 
         var list = NewCard(_profilesPage, "profiles.listCard", 0, 0, 672, 400);
+        list.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _profilesBox = new ListBox
         {
             Location = new Point(16, 32),
@@ -27,16 +28,22 @@ internal sealed partial class MainForm
             IntegralHeight = false,
             Font = new Font("Segoe UI", 10f),
         };
+        _profilesBox.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _profileSaveBtn = NewButton(string.Empty, 456, 32, 200, 30);
+        _profileSaveBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _profileLoadBtn = NewButton(string.Empty, 456, 70, 200, 30);
+        _profileLoadBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _profileRenameBtn = NewButton(string.Empty, 456, 108, 200, 30);
+        _profileRenameBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         _profileDeleteBtn = NewButton(string.Empty, 456, 146, 200, 30);
+        _profileDeleteBtn.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         list.Controls.AddRange(new Control[]
         {
             _profilesBox, _profileSaveBtn, _profileLoadBtn, _profileRenameBtn, _profileDeleteBtn,
         });
 
         var info = NewCard(_profilesPage, "profiles.infoCard", 0, 410, 672, 110);
+        info.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
         _profilesInfo = new Label
         {
             Text = string.Empty,
@@ -45,6 +52,7 @@ internal sealed partial class MainForm
             Size = new Size(640, 62),
             ForeColor = Theme.Muted,
             Font = new Font("Segoe UI", 9f),
+            Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
         };
         info.Controls.Add(_profilesInfo);
     }
