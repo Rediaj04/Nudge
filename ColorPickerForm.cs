@@ -8,7 +8,6 @@ internal sealed class ColorPickerForm : Form
 {
     private Bitmap? _screen;
     private Point _cursor = new(-1, -1);
-    private Rectangle _lastArea = Rectangle.Empty;
 
     public Color SelectedColor { get; private set; }
 
@@ -33,11 +32,7 @@ internal sealed class ColorPickerForm : Form
         using (var graphics = Graphics.FromImage(_screen))
             graphics.CopyFromScreen(Bounds.Left, Bounds.Top, 0, 0, Bounds.Size);
 
-        BackgroundImage = _screen;
-        BackgroundImageLayout = ImageLayout.None;
-
         _cursor = PointToClient(Cursor.Position);
-        _lastArea = ComputeArea(_cursor);
 
         Activate();
         Focus();
@@ -46,6 +41,9 @@ internal sealed class ColorPickerForm : Form
 
     protected override void OnPaint(PaintEventArgs e)
     {
+        if (_screen is not null)
+            e.Graphics.DrawImageUnscaled(_screen, 0, 0);
+
         DrawHint(e.Graphics);
 
         if (_screen is null || _cursor.X < 0 || _cursor.X >= _screen.Width || _cursor.Y >= _screen.Height)
@@ -101,23 +99,16 @@ internal sealed class ColorPickerForm : Form
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
     }
 
-    private static Rectangle PreviewRect(Point point)
+    private Rectangle PreviewRect(Point point)
     {
         var rect = new Rectangle(point.X + 18, point.Y + 18, 104, 58);
+
+        if (rect.Right > ClientSize.Width - 8)
+            rect.X = point.X - rect.Width - 18;
+        if (rect.Bottom > ClientSize.Height - 8)
+            rect.Y = point.Y - rect.Height - 18;
+
         return rect;
-    }
-
-    private Rectangle ComputeArea(Point location)
-    {
-        var cross = new Rectangle(location.X - 16, location.Y - 16, 32, 32);
-        var preview = PreviewRect(location);
-
-        if (preview.Right > ClientSize.Width - 8)
-            preview.X = location.X - preview.Width - 18;
-        if (preview.Bottom > ClientSize.Height - 8)
-            preview.Y = location.Y - preview.Height - 18;
-
-        return Rectangle.Union(cross, preview);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -126,14 +117,8 @@ internal sealed class ColorPickerForm : Form
 
         if (e.Location == _cursor) return;
 
-        var oldArea = _lastArea;
         _cursor = e.Location;
-        _lastArea = ComputeArea(_cursor);
-
-        if (!oldArea.IsEmpty)
-            Invalidate(oldArea);
-
-        Invalidate(_lastArea);
+        Invalidate();
     }
 
     protected override void OnMouseDown(MouseEventArgs e)
@@ -168,7 +153,6 @@ internal sealed class ColorPickerForm : Form
 
     protected override void OnFormClosed(FormClosedEventArgs e)
     {
-        BackgroundImage = null;
         _screen?.Dispose();
         _screen = null;
         base.OnFormClosed(e);
