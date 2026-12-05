@@ -10,7 +10,7 @@
     <RootNamespace>Nudge</RootNamespace>
     <Product>Nudge</Product>
     <AssemblyTitle>Nudge</AssemblyTitle>
-    <Version>1.2.6</Version>
+    <Version>1.2.7</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>app.ico</ApplicationIcon>
   </PropertyGroup>
@@ -19,6 +19,8 @@
     <EmbeddedResource Include="Localization\*.json" />
     <EmbeddedResource Include="docs\logo.png" />
     <EmbeddedResource Include="app.ico" />
+    <EmbeddedResource Include="tray-white.ico" />
+    <EmbeddedResource Include="tray-black.ico" />
   </ItemGroup>
 
 </Project>

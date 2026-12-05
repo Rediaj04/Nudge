@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace Nudge;
@@ -9,6 +10,9 @@ internal sealed partial class MainForm : Form
 {
     private const int HotkeyId = 0xB001;
 
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
     private readonly ClickerEngine _engine = new();
     private readonly MacroEngine _macro = new();
     private readonly ColorEngine _color = new();
@@ -16,6 +20,7 @@ internal sealed partial class MainForm : Form
     private readonly List<Point> _points = new();
 
     private Icon _appIcon = null!;
+    private Icon _trayIcon = null!;
     private Image? _brandImage;
 
     private AppSettings _settings = new();
@@ -77,6 +82,7 @@ internal sealed partial class MainForm : Form
         Theme.Dark = _dark;
 
         _appIcon = LoadAppIcon();
+        _trayIcon = LoadTrayIcon(SystemPrefersDark()) ?? _appIcon;
         _brandImage = LoadBrandImage();
 
         if (AppSettingsStore.Exists && L.IsSupported(_settings.Language))
@@ -305,8 +311,8 @@ internal sealed partial class MainForm : Form
         _millis = NewNumber(460, 34, 130, 0, 999, 100);
         interval.Controls.AddRange(new Control[]
         {
-            _hours, Separator(152, 35), _minutes, Separator(300, 35),
-            _seconds, Separator(448, 35), _millis,
+            _hours, Separator(148, 35), _minutes, Separator(296, 35),
+            _seconds, Separator(444, 35), _millis,
         });
 
         var click = NewCard(_clickPage, "mouse.group", 0, 90, 672, 78);
@@ -639,6 +645,7 @@ internal sealed partial class MainForm : Form
         }
 
         Invalidate(true);
+        ApplyTitleBarTheme();
     }
 
     private static IEnumerable<SelectorButton> AllSelectors(Control parent)
@@ -1059,7 +1066,7 @@ internal sealed partial class MainForm : Form
 
         _tray = new NotifyIcon
         {
-            Icon = _appIcon,
+            Icon = _trayIcon,
             Text = "Nudge",
             Visible = true,
             ContextMenuStrip = menu,
@@ -1101,6 +1108,7 @@ internal sealed partial class MainForm : Form
 
         _hotkeyBusy = !RegisterCurrentHotkey();
         UpdateHotkeyUi();
+        ApplyTitleBarTheme();
     }
 
     protected override void OnHandleDestroyed(EventArgs e)
@@ -1234,6 +1242,27 @@ internal sealed partial class MainForm : Form
 
     private static string VersionText => Application.ProductVersion.Split('+')[0];
 
+    private void ApplyTitleBarTheme()
+    {
+        if (!IsHandleCreated) return;
+
+        int dark = Theme.Dark ? 1 : 0;
+
+        // Windows 10 20H1+ / Windows 11; fallback al atributo antiguo.
+        if (DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int)) != 0)
+            DwmSetWindowAttribute(Handle, 19, ref dark, sizeof(int));
+
+        int caption = Theme.Dark ? ColorRef(Theme.Back) : -1;
+        int text = Theme.Dark ? ColorRef(Color.FromArgb(226, 232, 240)) : -1;
+        int border = Theme.Dark ? ColorRef(Theme.Border) : -1;
+
+        DwmSetWindowAttribute(Handle, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
+        DwmSetWindowAttribute(Handle, 36, ref text, sizeof(int));    // DWMWA_TEXT_COLOR
+        DwmSetWindowAttribute(Handle, 34, ref border, sizeof(int));  // DWMWA_BORDER_COLOR
+    }
+
+    private static int ColorRef(Color color) => color.R | (color.G << 8) | (color.B << 16);
+
     private static Icon LoadAppIcon()
     {
         try
@@ -1261,6 +1290,26 @@ internal sealed partial class MainForm : Form
         }
 
         return (Icon)SystemIcons.Application.Clone();
+    }
+
+    private static Icon? LoadTrayIcon(bool dark)
+    {
+        string resource = dark ? "Nudge.tray-white.ico" : "Nudge.tray-black.ico";
+
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly()
+                .GetManifestResourceStream(resource);
+
+            if (stream is not null)
+                return (Icon)new Icon(stream, SystemInformation.SmallIconSize).Clone();
+        }
+        catch
+        {
+            // fallback al icono de la app
+        }
+
+        return null;
     }
 
     private static Image? LoadBrandImage()
