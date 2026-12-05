@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
@@ -8,6 +9,8 @@ namespace Nudge;
 
 internal sealed partial class MainForm : Form
 {
+    internal static bool RestartRequested { get; private set; }
+
     private const int HotkeyId = 0xB001;
     private const int WM_NCLBUTTONDOWN = 0xA1;
     private const int HTCAPTION = 0x2;
@@ -86,6 +89,7 @@ internal sealed partial class MainForm : Form
     private bool _dark;
     private int _themeMode = 2;
     private bool _reallyExit;
+    private bool _resetting;
     private bool _resizing;
     private Point _resizeStartCursor;
     private Size _resizeStartSize;
@@ -696,6 +700,8 @@ internal sealed partial class MainForm : Form
         if (_tray is not null)
         {
             _trayOpen.Text = L.T("tray.open");
+            _trayDataFolder.Text = L.T("tray.dataFolder");
+            _trayReset.Text = L.T("tray.reset");
             _trayExit.Text = L.T("tray.exit");
         }
 
@@ -1198,6 +1204,10 @@ internal sealed partial class MainForm : Form
         var menu = new ContextMenuStrip();
         var open = new ToolStripMenuItem();
         open.Click += (_, _) => RestoreFromTray();
+        var dataFolder = new ToolStripMenuItem();
+        dataFolder.Click += (_, _) => OpenDataFolder();
+        var reset = new ToolStripMenuItem();
+        reset.Click += (_, _) => ResetSettings();
         var exit = new ToolStripMenuItem();
         exit.Click += (_, _) =>
         {
@@ -1206,6 +1216,9 @@ internal sealed partial class MainForm : Form
         };
 
         menu.Items.Add(open);
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(dataFolder);
+        menu.Items.Add(reset);
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(exit);
 
@@ -1224,11 +1237,15 @@ internal sealed partial class MainForm : Form
         };
 
         _trayOpen = open;
+        _trayDataFolder = dataFolder;
+        _trayReset = reset;
         _trayExit = exit;
     }
 
     private NotifyIcon _tray = null!;
     private ToolStripMenuItem _trayOpen = null!;
+    private ToolStripMenuItem _trayDataFolder = null!;
+    private ToolStripMenuItem _trayReset = null!;
     private ToolStripMenuItem _trayExit = null!;
 
     private void RestoreFromTray()
@@ -1236,6 +1253,55 @@ internal sealed partial class MainForm : Form
         WindowState = FormWindowState.Normal;
         Show();
         Activate();
+    }
+
+    private static void OpenDataFolder()
+    {
+        try
+        {
+            string folder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                "Nudge");
+
+            Directory.CreateDirectory(folder);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{folder}\"") { UseShellExecute = true });
+        }
+        catch (Exception exception)
+        {
+            Log.Write("OpenDataFolder", exception);
+        }
+    }
+
+    private void ResetSettings()
+    {
+        var result = MessageBox.Show(
+            L.T("reset.confirm"),
+            L.T("reset.title"),
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
+
+        if (result != DialogResult.Yes) return;
+
+        try
+        {
+            if (File.Exists(AppSettingsStore.FilePath))
+                File.Delete(AppSettingsStore.FilePath);
+        }
+        catch (Exception exception)
+        {
+            Log.Write("ResetSettings", exception);
+            MessageBox.Show(
+                L.T("reset.failed"),
+                L.T("reset.title"),
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
+            return;
+        }
+
+        _resetting = true;
+        RestartRequested = true;
+        _reallyExit = true;
+        Close();
     }
 
     private void ShowBackgroundNotification()
@@ -1335,7 +1401,7 @@ internal sealed partial class MainForm : Form
         _macro.StopPlayback();
         _macro.StopRecording();
         _color.Stop();
-        SaveSettings();
+        if (!_resetting) SaveSettings();
 
         Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
 
