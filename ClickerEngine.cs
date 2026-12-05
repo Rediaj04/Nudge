@@ -13,6 +13,8 @@ internal sealed class ClickerEngine
     public int RepeatCount { get; set; }
     public int ClickCount { get; set; } = 1;
     public bool Hold { get; set; }
+    public int MoveDelayMs { get; set; } = 12;
+    public int HoldDelayMs { get; set; } = 12;
     public MouseButton Button { get; set; } = MouseButton.Left;
     public IReadOnlyList<Point> Points { get; set; } = Array.Empty<Point>();
 
@@ -62,7 +64,11 @@ internal sealed class ClickerEngine
             if (Hold)
             {
                 if (Points.Count > 0)
-                    Native.MoveCursor(Points[0].X, Points[0].Y);
+                {
+                    Native.MoveTo(Points[0].X, Points[0].Y);
+                    if (MoveDelayMs > 0)
+                        Thread.Sleep(MoveDelayMs);
+                }
 
                 Native.MouseDown(Button);
                 try
@@ -84,11 +90,26 @@ internal sealed class ClickerEngine
                 if (Points.Count > 0)
                 {
                     var point = Points[pointIndex % Points.Count];
-                    Native.MoveCursor(point.X, point.Y);
+                    Native.MoveTo(point.X, point.Y);
                     pointIndex++;
+
+                    if (MoveDelayMs > 0)
+                        Thread.Sleep(MoveDelayMs);
                 }
 
-                Native.Click(Button, ClickCount);
+                for (int click = 0; click < ClickCount; click++)
+                {
+                    Native.MouseDown(Button);
+
+                    if (HoldDelayMs > 0)
+                        Thread.Sleep(HoldDelayMs);
+
+                    Native.MouseUp(Button);
+
+                    if (click < ClickCount - 1 && HoldDelayMs > 0)
+                        Thread.Sleep(HoldDelayMs);
+                }
+
                 total++;
 
                 long elapsed = clock.ElapsedMilliseconds;

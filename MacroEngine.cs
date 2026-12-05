@@ -227,17 +227,20 @@ internal sealed class MacroEngine
         switch (item.Kind)
         {
             case MacroEventKind.MouseDown:
-                Native.MoveCursor(item.X, item.Y);
+                Native.MoveTo(item.X, item.Y);
+                Thread.Sleep(5);
                 Native.MouseDown(item.Button);
                 break;
 
             case MacroEventKind.MouseUp:
-                Native.MoveCursor(item.X, item.Y);
+                Native.MoveTo(item.X, item.Y);
+                Thread.Sleep(5);
                 Native.MouseUp(item.Button);
                 break;
 
             case MacroEventKind.Wheel:
-                Native.MoveCursor(item.X, item.Y);
+                Native.MoveTo(item.X, item.Y);
+                Thread.Sleep(5);
                 Native.Wheel(item.Data);
                 break;
 

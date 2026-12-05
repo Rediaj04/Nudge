@@ -68,8 +68,11 @@ internal sealed class ColorEngine
                         int x = Region.X + point.X;
                         int y = Region.Y + point.Y;
 
-                        Native.MoveCursor(x, y);
-                        Native.Click(Button, 1);
+                        Native.MoveTo(x, y);
+                        Thread.Sleep(12);
+                        Native.MouseDown(Button);
+                        Thread.Sleep(12);
+                        Native.MouseUp(Button);
 
                         Found?.Invoke(new Point(x, y));
 

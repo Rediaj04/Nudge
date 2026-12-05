@@ -31,6 +31,9 @@ internal static class Native
     private const uint MOUSEEVENTF_MIDDLEDOWN = 0x0020;
     private const uint MOUSEEVENTF_MIDDLEUP = 0x0040;
     private const uint MOUSEEVENTF_WHEEL = 0x0800;
+    private const uint MOUSEEVENTF_MOVE = 0x0001;
+    private const uint MOUSEEVENTF_ABSOLUTE = 0x8000;
+    private const uint MOUSEEVENTF_VIRTUALDESK = 0x4000;
 
     private const uint KEYEVENTF_KEYUP = 0x0002;
 
@@ -82,6 +85,9 @@ internal static class Native
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool SetCursorPos(int x, int y);
 
+    [DllImport("user32.dll")]
+    private static extern int GetSystemMetrics(int nIndex);
+
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool GetCursorPos(out POINT lpPoint);
 
@@ -94,6 +100,34 @@ internal static class Native
     public static bool TryGetCursor(out POINT point) => GetCursorPos(out point);
 
     public static void MoveCursor(int x, int y) => SetCursorPos(x, y);
+
+    /// <summary>Mueve el cursor generando un evento real de ratón (mejor en juegos que SetCursorPos).</summary>
+    public static void MoveTo(int x, int y)
+    {
+        int left = GetSystemMetrics(76);
+        int top = GetSystemMetrics(77);
+        int width = Math.Max(1, GetSystemMetrics(78));
+        int height = Math.Max(1, GetSystemMetrics(79));
+
+        int nx = (int)Math.Round((x - left) * 65535.0 / Math.Max(1, width - 1));
+        int ny = (int)Math.Round((y - top) * 65535.0 / Math.Max(1, height - 1));
+
+        var input = new INPUT
+        {
+            type = INPUT_MOUSE,
+            U = new InputUnion
+            {
+                mi = new MOUSEINPUT
+                {
+                    dx = nx,
+                    dy = ny,
+                    dwFlags = MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK,
+                },
+            },
+        };
+
+        Send(input);
+    }
 
     public static bool RegisterGlobalHotkey(IntPtr handle, int id, uint modifiers, uint virtualKey)
         => RegisterHotKey(handle, id, modifiers | MOD_NOREPEAT, virtualKey);
