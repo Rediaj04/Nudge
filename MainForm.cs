@@ -46,6 +46,7 @@ internal sealed partial class MainForm : Form
     private ListBox _pointsBox = null!;
     private Label _pointsHint = null!;
     private Button _addPointBtn = null!;
+    private Button _addPointClickBtn = null!;
     private Button _removePointBtn = null!;
     private Button _clearPointBtn = null!;
     private Button _hotkeyBtn = null!;
@@ -207,7 +208,7 @@ internal sealed partial class MainForm : Form
 
         var version = new Label
         {
-            Text = "v1.2.1",
+            Text = "v1.2.2",
             Tag = "muted",
             Location = new Point(18, 618),
             AutoSize = true,
@@ -325,12 +326,13 @@ internal sealed partial class MainForm : Form
             Tag = "inputbox",
             ForeColor = Theme.Muted,
         };
-        _addPointBtn = NewButton(string.Empty, 456, 32, 200, 30);
-        _removePointBtn = NewButton(string.Empty, 456, 70, 200, 30);
-        _clearPointBtn = NewButton(string.Empty, 456, 108, 200, 30);
+        _addPointClickBtn = NewButton(string.Empty, 456, 28, 200, 28);
+        _addPointBtn = NewButton(string.Empty, 456, 60, 200, 28);
+        _removePointBtn = NewButton(string.Empty, 456, 92, 200, 28);
+        _clearPointBtn = NewButton(string.Empty, 456, 124, 200, 28);
         points.Controls.AddRange(new Control[]
         {
-            _pointsHint, _pointsBox, _addPointBtn, _removePointBtn, _clearPointBtn,
+            _pointsHint, _pointsBox, _addPointClickBtn, _addPointBtn, _removePointBtn, _clearPointBtn,
         });
 
         var hotkey = NewCard(_clickPage, "hotkey.group", 0, 452, 360, 72);
@@ -516,6 +518,7 @@ internal sealed partial class MainForm : Form
         _typeButton.SetItems(L.T("type.single"), L.T("type.double"), L.T("mouse.triple"), L.T("mouse.hold"));
         _typeButton.Select(typeIndex, false);
 
+        _addPointClickBtn.Text = L.T("points.addClick");
         _addPointBtn.Text = L.T("points.add");
         _removePointBtn.Text = L.T("points.remove");
         _clearPointBtn.Text = L.T("points.clear");
@@ -778,12 +781,24 @@ internal sealed partial class MainForm : Form
 
     // -------------------------------------------------- puntos de clic
 
+    private void AddPointByClick()
+    {
+        if (_engine.IsRunning || _captureTimer.Enabled) return;
+
+        using var picker = new PointPickerForm();
+        if (picker.ShowDialog(this) != DialogResult.OK) return;
+
+        _points.Add(picker.SelectedPoint);
+        RefreshPoints();
+    }
+
     private void BeginAddPoint()
     {
         if (_engine.IsRunning || _captureTimer.Enabled) return;
 
         _captureSeconds = 3;
         _addPointBtn.Enabled = false;
+        _addPointClickBtn.Enabled = false;
         _pointsBox.Visible = false;
         _pointsHint.Visible = true;
         _pointsHint.Text = L.T("position.capturing", _captureSeconds);
@@ -802,6 +817,7 @@ internal sealed partial class MainForm : Form
 
         _captureTimer.Stop();
         _addPointBtn.Enabled = !_engine.IsRunning;
+        _addPointClickBtn.Enabled = !_engine.IsRunning;
 
         if (Native.TryGetCursor(out var point))
         {
@@ -896,6 +912,7 @@ internal sealed partial class MainForm : Form
         _limitCheck.Enabled = !running;
         _hotkeyBtn.Enabled = !running;
         _addPointBtn.Enabled = !running;
+        _addPointClickBtn.Enabled = !running;
         _limitCount.Enabled = !running && _limitCheck.Checked;
         _removePointBtn.Enabled = !running && _points.Count > 0;
         _clearPointBtn.Enabled = !running && _points.Count > 0;
@@ -927,6 +944,7 @@ internal sealed partial class MainForm : Form
         _captureTimer.Interval = 1000;
         _captureTimer.Tick += CaptureTick;
 
+        _addPointClickBtn.Click += (_, _) => AddPointByClick();
         _addPointBtn.Click += (_, _) => BeginAddPoint();
         _removePointBtn.Click += (_, _) => RemovePoint();
         _clearPointBtn.Click += (_, _) => ClearPoints();

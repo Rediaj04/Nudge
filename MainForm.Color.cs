@@ -28,8 +28,6 @@ internal sealed partial class MainForm
     private Label _colorHeightLabel = null!;
     private Label _colorScanLabel = null!;
 
-    private readonly System.Windows.Forms.Timer _colorPickTimer = new();
-    private int _colorPickSeconds;
     private Color _targetColor = Color.Red;
 
     private void BuildColorPage()
@@ -125,9 +123,6 @@ internal sealed partial class MainForm
 
     private void WireColorEvents()
     {
-        _colorPickTimer.Interval = 1000;
-        _colorPickTimer.Tick += ColorPickTick;
-
         _colorSelectBtn.Click += (_, _) => SelectColorRegion();
         _colorFullBtn.Click += (_, _) => UseFullScreen();
         _colorPickBtn.Click += (_, _) => BeginColorPick();
@@ -143,8 +138,6 @@ internal sealed partial class MainForm
             SetColorRunningUi(false);
             SetStatus(L.T("status.ready"));
         });
-
-        FormClosing += (_, _) => _colorPickTimer.Stop();
     }
 
     private void ApplyColorLanguage()
@@ -166,8 +159,8 @@ internal sealed partial class MainForm
         _colorButton.SetItems(L.T("mouse.left"), L.T("mouse.right"), L.T("mouse.middle"));
         _colorButton.Select(Math.Clamp(index, 0, 2), false);
 
-        if (!_colorPickTimer.Enabled)
-            _colorStatus.Text = L.T("color.none");
+        if (!_color.IsRunning)
+            UpdateColorUi();
     }
 
     private void SelectColorRegion()
@@ -195,34 +188,14 @@ internal sealed partial class MainForm
 
     private void BeginColorPick()
     {
-        if (_color.IsRunning || _colorPickTimer.Enabled) return;
+        if (_color.IsRunning) return;
 
-        _colorPickSeconds = 3;
-        _colorPickBtn.Enabled = false;
-        _colorPickBtn.Text = L.T("position.capturing", _colorPickSeconds);
-        _colorPickTimer.Start();
-    }
+        using var picker = new ColorPickerForm();
 
-    private void ColorPickTick(object? sender, EventArgs e)
-    {
-        _colorPickSeconds--;
+        if (picker.ShowDialog(this) != DialogResult.OK) return;
 
-        if (_colorPickSeconds > 0)
-        {
-            _colorPickBtn.Text = L.T("position.capturing", _colorPickSeconds);
-            return;
-        }
-
-        _colorPickTimer.Stop();
-        _colorPickBtn.Enabled = true;
-        _colorPickBtn.Text = L.T("color.pick");
-
-        if (Native.TryGetCursor(out var cursor) && ColorEngine.PickPixel(cursor.X, cursor.Y) is Color picked)
-        {
-            _targetColor = picked;
-            UpdateColorUi();
-            _colorStatus.Text = L.T("color.picked", $"#{picked.R:X2}{picked.G:X2}{picked.B:X2}");
-        }
+        _targetColor = picker.SelectedColor;
+        UpdateColorUi();
     }
 
     private void ToggleColor()
