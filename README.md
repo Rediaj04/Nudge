@@ -10,7 +10,7 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - Botón izquierdo, derecho o medio; clic simple, doble, triple o **mantener pulsado**.
 - Repeticiones ilimitadas o limitadas a un número de clics.
 - **Múltiples puntos de clic**: añade los que quieras y se recorren en orden. Sin puntos, hace clic donde esté el cursor.
-- **Grabador de macros**: graba ratón y teclado con hooks globales y las reproduce con velocidad y repeticiones.
+- **Grabador de macros**: graba movimientos, clics y teclado; los reproduce con velocidad y repeticiones. Los clics sobre la ventana de Nudge no se graban.
 - **Clic por color continuo**: elige una zona, un color y una tolerancia; escanea y hace clic cada vez que aparece (o se detiene al encontrar).
 - **Perfiles**: guarda y carga configuraciones completas (clic, macro, color y puntos).
 - **Modos simultáneos**: clic, macros y color pueden ejecutarse a la vez.
@@ -46,8 +46,8 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 4. Pulsa **INICIAR** o el atajo global para empezar o detener.
 
 ### Macros
-1. Pulsa **Grabar** y haz las acciones que quieras registrar.
-2. Pulsa **Detener** para terminar la grabación.
+1. Pulsa **Grabar** y haz las acciones que quieras registrar: se guardan movimientos, clics y teclas.
+2. Pulsa **Detener** (el botón de parada o el mismo botón de grabar) para terminar. Los clics sobre la ventana de Nudge se ignoran.
 3. Ajusta repeticiones y velocidad y pulsa **Reproducir**.
 
 ### Color
