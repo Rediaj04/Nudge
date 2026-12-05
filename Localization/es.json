@@ -99,5 +99,22 @@
   "profiles.current": "Actual: {0}",
   "profiles.name": "Nombre del perfil",
   "profiles.summary": "{0} puntos · {1} eventos de macro",
-  "profiles.confirmDelete": "¿Eliminar el perfil \"{0}\"?"
+  "profiles.confirmDelete": "¿Eliminar el perfil \"{0}\"?",
+  "color.pick3s": "Elegir color (3 s)",
+  "status.active": "Activo: {0}",
+  "tray.background": "Nudge sigue ejecutándose en segundo plano. Usa el icono de la bandeja para abrirlo o salir.",
+  "nav.about": "Acerca de",
+  "page.about.title": "Acerca de Nudge",
+  "page.about.subtitle": "Créditos, licencia y cómo contribuir.",
+  "about.aboutCard": "Acerca de",
+  "about.creditsCard": "Créditos",
+  "about.contributeCard": "Contribuir",
+  "about.description": "Nudge es una herramienta de automatización ligera y portable para Windows: clics, macros, detección de color y perfiles.",
+  "about.version": "Versión {0}",
+  "about.created": "Creado por {0}.",
+  "about.thanks": "Gracias a la comunidad open source y a los proyectos que sirvieron de referencia: OP Auto Clicker, KenanSab, Infinite-Autoclicker, EC-Autoclicker y QuadClicker.",
+  "about.contribute": "¿Tienes una idea o encontraste un bug? Abre un issue o un pull request en GitHub. También puedes darle una estrella al repositorio.",
+  "about.license": "Licencia: uso personal. El código fuente está disponible en GitHub.",
+  "about.repo": "Abrir repositorio",
+  "about.issues": "Sugerencias y errores"
 }

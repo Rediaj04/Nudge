@@ -99,5 +99,22 @@
   "profiles.current": "Текущий: {0}",
   "profiles.name": "Имя профиля",
   "profiles.summary": "{0} точек · {1} событий макроса",
-  "profiles.confirmDelete": "Удалить профиль \"{0}\"?"
+  "profiles.confirmDelete": "Удалить профиль \"{0}\"?",
+  "color.pick3s": "Выбрать цвет (3 с)",
+  "status.active": "Активно: {0}",
+  "tray.background": "Nudge продолжает работать в фоне. Откройте или закройте через значок в области уведомлений.",
+  "nav.about": "О программе",
+  "page.about.title": "О Nudge",
+  "page.about.subtitle": "Благодарности, лицензия и как помочь.",
+  "about.aboutCard": "О программе",
+  "about.creditsCard": "Благодарности",
+  "about.contributeCard": "Участие",
+  "about.description": "Nudge — лёгкий портативный инструмент автоматизации для Windows: клики, макросы, поиск цвета и профили.",
+  "about.version": "Версия {0}",
+  "about.created": "Создано {0}.",
+  "about.thanks": "Спасибо open-source сообществу и проектам, использованным как референс: OP Auto Clicker, KenanSab, Infinite-Autoclicker, EC-Autoclicker и QuadClicker.",
+  "about.contribute": "Есть идея или нашли ошибку? Откройте issue или pull request на GitHub. Также можно поставить звезду репозиторию.",
+  "about.license": "Лицензия: личное использование. Исходный код доступен на GitHub.",
+  "about.repo": "Открыть репозиторий",
+  "about.issues": "Предложения и ошибки"
 }

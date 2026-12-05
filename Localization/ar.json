@@ -99,5 +99,22 @@
   "profiles.current": "الحالي: {0}",
   "profiles.name": "اسم الملف",
   "profiles.summary": "{0} نقاط · {1} إجراءات ماكرو",
-  "profiles.confirmDelete": "حذف الملف \"{0}\"؟"
+  "profiles.confirmDelete": "حذف الملف \"{0}\"؟",
+  "color.pick3s": "اختيار اللون (3 ثوانٍ)",
+  "status.active": "نشط: {0}",
+  "tray.background": "Nudge يعمل في الخلفية. استخدم أيقونة شريط المهام لفتحه أو الخروج.",
+  "nav.about": "حول",
+  "page.about.title": "حول Nudge",
+  "page.about.subtitle": "الشكر والترخيص وكيفية المساهمة.",
+  "about.aboutCard": "حول",
+  "about.creditsCard": "الشكر",
+  "about.contributeCard": "المساهمة",
+  "about.description": "Nudge أداة أتمتة خفيفة ومحمولة لنظام Windows: نقرات، ماكرو، اكتشاف الألوان وملفات شخصية.",
+  "about.version": "الإصدار {0}",
+  "about.created": "أنشأه {0}.",
+  "about.thanks": "شكرًا لمجتمع المصادر المفتوحة والمشاريع التي استُخدمت كمرجع: OP Auto Clicker وKenanSab وInfinite-Autoclicker وEC-Autoclicker وQuadClicker.",
+  "about.contribute": "لديك فكرة أو وجدت خطأ؟ افتح issue أو pull request على GitHub. يمكنك أيضًا إضافة نجمة للمستودع.",
+  "about.license": "الترخيص: استخدام شخصي. الكود المصدري متاح على GitHub.",
+  "about.repo": "فتح المستودع",
+  "about.issues": "الاقتراحات والأخطاء"
 }

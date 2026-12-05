@@ -99,5 +99,22 @@
   "profiles.current": "当前：{0}",
   "profiles.name": "配置名称",
   "profiles.summary": "{0} 个位置 · {1} 个宏操作",
-  "profiles.confirmDelete": "删除配置“{0}”？"
+  "profiles.confirmDelete": "删除配置“{0}”？",
+  "color.pick3s": "选择颜色（3 秒）",
+  "status.active": "运行中：{0}",
+  "tray.background": "Nudge 继续在后台运行。使用托盘图标打开或退出。",
+  "nav.about": "关于",
+  "page.about.title": "关于 Nudge",
+  "page.about.subtitle": "致谢、许可和如何贡献。",
+  "about.aboutCard": "关于",
+  "about.creditsCard": "致谢",
+  "about.contributeCard": "贡献",
+  "about.description": "Nudge 是一款轻量、便携的 Windows 自动化工具：点击、宏、颜色检测和配置。",
+  "about.version": "版本 {0}",
+  "about.created": "由 {0} 创建。",
+  "about.thanks": "感谢开源社区以及作为参考的项目：OP Auto Clicker、KenanSab、Infinite-Autoclicker、EC-Autoclicker 和 QuadClicker。",
+  "about.contribute": "有想法或发现 bug？在 GitHub 上提交 issue 或 pull request。也可以给仓库点个星。",
+  "about.license": "许可：个人使用。源代码可在 GitHub 获取。",
+  "about.repo": "打开仓库",
+  "about.issues": "建议与问题"
 }

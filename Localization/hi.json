@@ -99,5 +99,22 @@
   "profiles.current": "वर्तमान: {0}",
   "profiles.name": "प्रोफ़ाइल नाम",
   "profiles.summary": "{0} बिंदु · {1} मैक्रो क्रियाएँ",
-  "profiles.confirmDelete": "प्रोफ़ाइल \"{0}\" हटाएँ?"
+  "profiles.confirmDelete": "प्रोफ़ाइल \"{0}\" हटाएँ?",
+  "color.pick3s": "रंग चुनें (3 से)",
+  "status.active": "सक्रिय: {0}",
+  "tray.background": "Nudge पृष्ठभूमि में चल रहा है। खोलने या बंद करने के लिए ट्रे आइकन का उपयोग करें।",
+  "nav.about": "जानकारी",
+  "page.about.title": "Nudge के बारे में",
+  "page.about.subtitle": "श्रेय, लाइसेंस और योगदान कैसे करें।",
+  "about.aboutCard": "परिचय",
+  "about.creditsCard": "श्रेय",
+  "about.contributeCard": "योगदान",
+  "about.description": "Nudge Windows के लिए एक हल्का, पोर्टेबल ऑटोमेशन टूल है: क्लिक, मैक्रो, रंग पहचान और प्रोफ़ाइल।",
+  "about.version": "संस्करण {0}",
+  "about.created": "{0} द्वारा बनाया गया।",
+  "about.thanks": "ओपन-सोर्स समुदाय और संदर्भ के रूप में उपयोग किए गए प्रोजेक्ट्स का धन्यवाद: OP Auto Clicker, KenanSab, Infinite-Autoclicker, EC-Autoclicker और QuadClicker।",
+  "about.contribute": "कोई आइडिया है या बग मिला? GitHub पर issue या pull request खोलें। आप रिपॉज़िटरी को स्टार भी दे सकते हैं।",
+  "about.license": "लाइसेंस: व्यक्तिगत उपयोग। सोर्स कोड GitHub पर उपलब्ध है।",
+  "about.repo": "रिपॉज़िटरी खोलें",
+  "about.issues": "सुझाव और बग"
 }

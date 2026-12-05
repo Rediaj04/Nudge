@@ -99,5 +99,22 @@
   "profiles.current": "現在: {0}",
   "profiles.name": "プロファイル名",
   "profiles.summary": "{0} 個の位置 · {1} 件のマクロ操作",
-  "profiles.confirmDelete": "プロファイル「{0}」を削除しますか？"
+  "profiles.confirmDelete": "プロファイル「{0}」を削除しますか？",
+  "color.pick3s": "色を選択 (3 秒)",
+  "status.active": "実行中: {0}",
+  "tray.background": "Nudge はバックグラウンドで実行中です。通知領域のアイコンから開くか終了できます。",
+  "nav.about": "情報",
+  "page.about.title": "Nudge について",
+  "page.about.subtitle": "クレジット、ライセンス、貢献方法。",
+  "about.aboutCard": "概要",
+  "about.creditsCard": "クレジット",
+  "about.contributeCard": "貢献",
+  "about.description": "Nudge は Windows 向けの軽量でポータブルな自動化ツールです: クリック、マクロ、色検出、プロファイル。",
+  "about.version": "バージョン {0}",
+  "about.created": "作成者: {0}",
+  "about.thanks": "オープンソースコミュニティと参考にしたプロジェクトに感謝します: OP Auto Clicker、KenanSab、Infinite-Autoclicker、EC-Autoclicker、QuadClicker。",
+  "about.contribute": "アイデアやバグがありましたか？ GitHub で issue または pull request を作成してください。リポジトリにスターを付けることもできます。",
+  "about.license": "ライセンス: 個人利用。ソースコードは GitHub で公開されています。",
+  "about.repo": "リポジトリを開く",
+  "about.issues": "提案とバグ"
 }
