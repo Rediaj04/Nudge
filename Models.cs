@@ -51,6 +51,10 @@ internal sealed class AppSettings
     public int HotkeyKey { get; set; } = (int)Keys.F6;
     public int HotkeyModifiers { get; set; }
     public string? LastProfile { get; set; }
+    public int WindowWidth { get; set; }
+    public int WindowHeight { get; set; }
+    public int WindowX { get; set; }
+    public int WindowY { get; set; }
     public ClickSettings Click { get; set; } = new();
     public List<MacroEvent> Macro { get; set; } = new();
     public ColorSettings Color { get; set; } = new();

@@ -27,6 +27,7 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - Se minimiza a la bandeja del sistema.
 - **Clic izquierdo en la bandeja** abre la ventana; clic derecho muestra Abrir/Salir.
 - **Aviso flotante** al ocultar, con el logo grande y acceso directo para abrir.
+- **Recuerda el tamaño y la posición** de la ventana entre sesiones.
 - Recuerda la configuración entre sesiones.
 - Interfaz multi-idioma (español, inglés, chino, portugués, francés, alemán, italiano, ruso, japonés, coreano, árabe e hindi).
 - Un único `.exe` autocontenido: no requiere instalar .NET.

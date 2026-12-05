@@ -139,6 +139,7 @@ internal sealed partial class MainForm : Form
         ApplySettings(_settings);
         ApplyStartupProfile();
         ApplyTheme();
+        ApplyWindowBounds();
         ShowPage(0);
         SetStatus(L.T("status.ready"));
     }
@@ -1277,6 +1278,7 @@ internal sealed partial class MainForm : Form
         if (!_reallyExit)
         {
             e.Cancel = true;
+            SaveSettings();
             Hide();
             ShowBackgroundNotification();
             return;
@@ -1357,6 +1359,12 @@ internal sealed partial class MainForm : Form
         _settings.Color = CaptureColorSettings();
         _settings.LastProfile = _activeProfile;
 
+        var bounds = WindowState == FormWindowState.Normal ? Bounds : RestoreBounds;
+        _settings.WindowWidth = bounds.Width;
+        _settings.WindowHeight = bounds.Height;
+        _settings.WindowX = bounds.X;
+        _settings.WindowY = bounds.Y;
+
         if (_activeProfile is not null)
         {
             var active = _profiles.Profiles.Find(p => p.Name == _activeProfile);
@@ -1370,6 +1378,33 @@ internal sealed partial class MainForm : Form
         }
 
         AppSettingsStore.Save(_settings);
+    }
+
+    private void ApplyWindowBounds()
+    {
+        if (_settings.WindowWidth <= 0 || _settings.WindowHeight <= 0) return;
+
+        var size = new Size(
+            Math.Max(MinimumSize.Width, _settings.WindowWidth),
+            Math.Max(MinimumSize.Height, _settings.WindowHeight));
+
+        var wanted = new Rectangle(new Point(_settings.WindowX, _settings.WindowY), size);
+        var screen = Screen.AllScreens.FirstOrDefault(s => s.WorkingArea.IntersectsWith(wanted));
+
+        if (screen is null)
+        {
+            Size = size;
+            StartPosition = FormStartPosition.CenterScreen;
+            return;
+        }
+
+        var area = screen.WorkingArea;
+        int x = Math.Clamp(wanted.X, area.Left - size.Width + 160, area.Right - 160);
+        int y = Math.Clamp(wanted.Y, area.Top, area.Bottom - 60);
+
+        StartPosition = FormStartPosition.Manual;
+        Size = size;
+        Location = new Point(x, y);
     }
 
     private ClickSettings CaptureClickSettings() => new()
