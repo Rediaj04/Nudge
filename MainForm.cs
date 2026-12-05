@@ -49,7 +49,7 @@ internal sealed partial class MainForm : Form
     private Label _statusLabel = null!;
     private Label _activeLabel = null!;
     private SelectorButton _languageButton = null!;
-    private CheckBox _themeCheck = null!;
+    private SelectorButton _themeButton = null!;
     private Button[] _navButtons = Array.Empty<Button>();
     private Panel[] _pages = Array.Empty<Panel>();
     private string[] _pageTitleKeys = Array.Empty<string>();
@@ -84,6 +84,7 @@ internal sealed partial class MainForm : Form
     private bool _capturingHotkey;
     private bool _loading;
     private bool _dark;
+    private int _themeMode = 2;
     private bool _reallyExit;
     private bool _resizing;
     private Point _resizeStartCursor;
@@ -95,7 +96,13 @@ internal sealed partial class MainForm : Form
     public MainForm()
     {
         _settings = AppSettingsStore.Load();
-        _dark = AppSettingsStore.Exists ? _settings.Dark : SystemPrefersDark();
+
+        int savedMode = _settings.ThemeMode;
+        _themeMode = savedMode is >= 0 and <= 2
+            ? savedMode
+            : (AppSettingsStore.Exists ? (_settings.Dark ? 1 : 0) : 2);
+
+        _dark = _themeMode == 2 ? SystemPrefersDark() : _themeMode == 1;
         Theme.Dark = _dark;
 
         _appIcon = LoadAppIcon();
@@ -134,6 +141,7 @@ internal sealed partial class MainForm : Form
 
         SetupTray();
         WireEvents();
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
 
         ApplyLanguage(_languageCode);
         ApplySettings(_settings);
@@ -310,16 +318,17 @@ internal sealed partial class MainForm : Form
         _sidebar.Controls.Add(_languageButton);
         _languageButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
-        _themeCheck = new CheckBox
+        _themeButton = new SelectorButton
         {
-            Text = string.Empty,
-            Location = new Point(16, 594),
-            Size = new Size(172, 22),
+            Location = new Point(14, 590),
+            Size = new Size(172, 28),
             Font = new Font("Segoe UI", 9f),
-            Checked = _dark,
+            TabStop = false,
         };
-        _sidebar.Controls.Add(_themeCheck);
-        _themeCheck.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
+        _themeButton.SetItems(L.T("theme.light"), L.T("theme.dark"), L.T("theme.auto"));
+        _themeButton.Select(_themeMode, false);
+        _sidebar.Controls.Add(_themeButton);
+        _themeButton.Anchor = AnchorStyles.Bottom | AnchorStyles.Left;
 
         _pageTitle = new Label
         {
@@ -651,7 +660,9 @@ internal sealed partial class MainForm : Form
         _languageCode = L.Current;
 
 
-        _themeCheck.Text = L.T("theme.dark");
+        int themeIndex = _themeButton.SelectedIndex;
+        _themeButton.SetItems(L.T("theme.light"), L.T("theme.dark"), L.T("theme.auto"));
+        _themeButton.Select(themeIndex, false);
         _limitCheck.Text = L.T("repeat.limit");
         _clicksLabel.Text = L.T("repeat.clicks");
         _hotkeyHint.Text = L.T("hotkey.hint");
@@ -721,9 +732,34 @@ internal sealed partial class MainForm : Form
 
     // -------------------------------------------------------------- tema
 
-    private void ApplyTheme()
+    private void OnUserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
     {
-        BackColor = Theme.Border;
+        if (_themeMode != 2 || IsDisposed) return;
+
+        try
+        {
+            BeginInvoke(new Action(SyncSystemTheme));
+        }
+        catch (InvalidOperationException)
+        {
+            // la ventana aún no tiene handle o ya se cerró
+        }
+    }
+
+    private void SyncSystemTheme()
+    {
+        if (_themeMode != 2 || IsDisposed) return;
+
+        bool dark = SystemPrefersDark();
+        if (dark == _dark) return;
+
+        _dark = dark;
+        Theme.Dark = dark;
+        ApplyTheme();
+    }
+
+    private void ApplyTheme()
+    {        BackColor = Theme.Border;
         StyleControl(this);
 
         _startBtn.BackColor = _engine.IsRunning ? Theme.Stop : Theme.Accent;
@@ -1133,11 +1169,13 @@ internal sealed partial class MainForm : Form
                 ApplyLanguage(L.Languages[index].Code);
         };
 
-        _themeCheck.CheckedChanged += (_, _) =>
+        _themeButton.SelectionChanged += (_, _) =>
         {
             if (_loading) return;
 
-            Theme.Dark = _themeCheck.Checked;
+            _themeMode = _themeButton.SelectedIndex;
+            _dark = _themeMode == 2 ? SystemPrefersDark() : _themeMode == 1;
+            Theme.Dark = _dark;
             ApplyTheme();
         };
 
@@ -1299,6 +1337,8 @@ internal sealed partial class MainForm : Form
         _color.Stop();
         SaveSettings();
 
+        Microsoft.Win32.SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
+
         if (_tray is not null)
         {
             _tray.Visible = false;
@@ -1324,7 +1364,7 @@ internal sealed partial class MainForm : Form
         RefreshMacroList();
 
         _loading = true;
-        _themeCheck.Checked = _dark;
+        _themeButton.Select(_themeMode, false);
         _loading = false;
 
         UpdateHotkeyUi();
@@ -1357,7 +1397,8 @@ internal sealed partial class MainForm : Form
     private void SaveSettings()
     {
         _settings.Language = _languageCode;
-        _settings.Dark = _themeCheck.Checked;
+        _settings.ThemeMode = _themeMode;
+        _settings.Dark = Theme.Dark;
         _settings.HotkeyKey = (int)_hotkeyKey;
         _settings.HotkeyModifiers = (int)_hotkeyModifiers;
         _settings.Click = CaptureClickSettings();

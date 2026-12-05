@@ -48,6 +48,7 @@ internal sealed class AppSettings
 {
     public string Language { get; set; } = "en";
     public bool Dark { get; set; }
+    public int ThemeMode { get; set; } = -1;
     public int HotkeyKey { get; set; } = (int)Keys.F6;
     public int HotkeyModifiers { get; set; }
     public string? LastProfile { get; set; }
