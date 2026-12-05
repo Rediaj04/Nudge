@@ -11,8 +11,11 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - Repeticiones ilimitadas o limitadas a un número de clics.
 - **Múltiples puntos de clic**: añade los que quieras y se recorren en orden. Sin puntos, hace clic donde esté el cursor.
 - **Grabador de macros**: graba ratón y teclado con hooks globales y las reproduce con velocidad y repeticiones.
-- **Clic por color**: elige una zona, un color y una tolerancia; hace clic cuando el color aparece.
+- **Clic por color continuo**: elige una zona, un color y una tolerancia; escanea y hace clic cada vez que aparece (o se detiene al encontrar).
 - **Perfiles**: guarda y carga configuraciones completas (clic, macro, color y puntos).
+- **Modos simultáneos**: clic, macros y color pueden ejecutarse a la vez.
+- **Segundo plano**: minimizar es normal; la **X** oculta a la bandeja con un aviso.
+- **Acerca de**: créditos, licencia y cómo contribuir.
 - **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso minimizado.
 - **Tema claro u oscuro**, con detección automática del tema de Windows.
 - Se minimiza a la bandeja del sistema.
@@ -30,6 +33,10 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 | --- | --- |
 | ![Página de color](docs/color.png) | ![Página de perfiles](docs/profiles.png) |
 
+| Acerca de |
+| --- |
+| ![Página de créditos](docs/about.png) |
+
 ## Uso
 
 ### Clic
@@ -45,14 +52,16 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 
 ### Color
 1. Elige la zona con **Seleccionar zona** (arrastra en pantalla) o **Pantalla completa**.
-2. Pulsa **Elegir color**, haz clic sobre el color que quieras tomar (Esc cancela).
+2. Pulsa **Elegir color** para un cuentagotas por clic, o **Elegir color (3 s)** para tomarlo con cuenta atrás.
 3. Ajusta la tolerancia y el intervalo de escaneo.
-4. Pulsa **INICIAR**; hará clic en la primera coincidencia.
+4. Pulsa **INICIAR**. Con **Detener al encontrar** desmarcado, seguirá escaneando y hará clic cada vez que el color aparezca.
 
 ### Perfiles
 1. Configura lo que quieras guardar.
 2. Pulsa **Guardar actual** y ponle un nombre.
 3. Para recuperarlo, selecciónalo y pulsa **Cargar**.
+
+> Minimizar deja la ventana en la barra de tareas. La **X** la oculta en la bandeja y muestra un aviso; para cerrarla del todo usa **Salir** en el icono de la bandeja.
 
 ## Descarga
 
@@ -78,9 +87,12 @@ El ejecutable portable queda en `dist/Nudge.exe`.
 | `MainForm.Macros.cs` | Página de macros |
 | `MainForm.Color.cs` | Página de clic por color |
 | `MainForm.Profiles.cs` | Página de perfiles |
+| `MainForm.About.cs` | Página de créditos y contribución |
 | `ClickerEngine.cs` | Motor de clics (simple/doble/triple/hold y puntos) |
 | `MacroEngine.cs` | Hooks globales y reproducción de macros |
 | `ColorEngine.cs` | Captura y búsqueda de color en pantalla |
+| `ColorPickerForm.cs` | Cuentagotas a pantalla completa |
+| `PointPickerForm.cs` | Selector de punto a pantalla completa |
 | `RegionSelectorForm.cs` | Selector de zona a pantalla completa |
 | `Models.cs` | Ajustes, perfiles y diálogo de nombre |
 | `Native.cs` | `SendInput`, teclado, cursor y atajo global |
