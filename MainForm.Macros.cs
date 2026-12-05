@@ -8,6 +8,7 @@ internal sealed partial class MainForm
     private Panel _macroPage = null!;
     private ListBox _macroEventsBox = null!;
     private Button _macroRecordBtn = null!;
+    private Button _macroPauseBtn = null!;
     private Button _macroPlayBtn = null!;
     private Button _macroClearBtn = null!;
     private Label _macroCountLabel = null!;
@@ -25,11 +26,12 @@ internal sealed partial class MainForm
         var recording = NewCard(_macroPage, "macro.recordCard", 0, 0, 672, 120);
         _macroRecordBtn = NewButton(string.Empty, 16, 38, 150, 34);
         _macroClearBtn = NewButton(string.Empty, 180, 38, 150, 34);
+        _macroPauseBtn = NewButton(string.Empty, 344, 38, 140, 34);
         _macroCountLabel = new Label
         {
             Text = string.Empty,
             Tag = "muted",
-            Location = new Point(350, 47),
+            Location = new Point(500, 47),
             AutoSize = true,
             ForeColor = Theme.Muted,
             Font = new Font("Segoe UI", 9f),
@@ -44,7 +46,7 @@ internal sealed partial class MainForm
             Font = new Font("Segoe UI", 8.25f),
         };
         hint.Name = "macroHint";
-        recording.Controls.AddRange(new Control[] { _macroRecordBtn, _macroClearBtn, _macroCountLabel, hint });
+        recording.Controls.AddRange(new Control[] { _macroRecordBtn, _macroClearBtn, _macroPauseBtn, _macroCountLabel, hint });
 
         var events = NewCard(_macroPage, "macro.eventsCard", 0, 130, 672, 240);
         _macroEventsBox = new ListBox
@@ -114,6 +116,7 @@ internal sealed partial class MainForm
         _macroRecordBtn.Click += (_, _) => ToggleMacroRecording();
         _macroPlayBtn.Click += (_, _) => ToggleMacroPlayback();
         _macroClearBtn.Click += (_, _) => ClearMacro();
+        _macroPauseBtn.Click += (_, _) => StopMacro();
 
         _macroLoopCheck.CheckedChanged += (_, _) =>
             _macroLoopCount.Enabled = _macroLoopCheck.Checked;
@@ -145,6 +148,7 @@ internal sealed partial class MainForm
         _macroRecordBtn.Text = _macro.IsRecording ? L.T("macro.stop") : L.T("macro.record");
         _macroPlayBtn.Text = _macro.IsPlaying ? L.T("macro.stopPlay") : L.T("macro.play");
         _macroClearBtn.Text = L.T("macro.clear");
+        _macroPauseBtn.Text = L.T("macro.stop");
         _macroLoopCheck.Text = L.T("macro.loop");
         _macroTimesLabel.Text = L.T("macro.times");
         _macroSpeedLabel.Text = L.T("macro.speed");
@@ -184,6 +188,7 @@ internal sealed partial class MainForm
         }
 
         _macro.IgnoreVirtualKey = (uint)_hotkeyKey;
+        _macro.IgnoreRect = RectangleToScreen(ClientRectangle);
 
         if (_macro.StartRecording())
         {
@@ -233,6 +238,18 @@ internal sealed partial class MainForm
         RefreshMacroList();
     }
 
+    private void StopMacro()
+    {
+        if (_macro.IsRecording)
+        {
+            _macro.StopRecording();
+            return;
+        }
+
+        if (_macro.IsPlaying)
+            _macro.StopPlayback();
+    }
+
     private void UpdateMacroButtons()
     {
         _macroRecordBtn.Text = _macro.IsRecording ? L.T("macro.stop") : L.T("macro.record");
@@ -240,6 +257,7 @@ internal sealed partial class MainForm
         _macroRecordBtn.Enabled = !_macro.IsPlaying;
         _macroPlayBtn.Enabled = !_macro.IsRecording;
         _macroClearBtn.Enabled = !_macro.IsRecording && !_macro.IsPlaying;
+        _macroPauseBtn.Enabled = _macro.IsRecording || _macro.IsPlaying;
         UpdateRunningIndicator();
     }
 
@@ -268,16 +286,15 @@ internal sealed partial class MainForm
     {
         string action = item.Kind switch
         {
-            MacroEventKind.MouseDown => $"Mouse {item.Button} down",
-            MacroEventKind.MouseUp => $"Mouse {item.Button} up",
-            MacroEventKind.Wheel => $"Wheel {item.Data}",
+            MacroEventKind.Move => $"Move ({item.X}, {item.Y})",
+            MacroEventKind.MouseDown => $"Mouse {item.Button} down ({item.X}, {item.Y})",
+            MacroEventKind.MouseUp => $"Mouse {item.Button} up ({item.X}, {item.Y})",
+            MacroEventKind.Wheel => $"Wheel {item.Data} ({item.X}, {item.Y})",
             MacroEventKind.KeyDown => $"Key {KeyName(item.Data)} down",
             _ => $"Key {KeyName(item.Data)} up",
         };
 
-        return item.Kind is MacroEventKind.Wheel or MacroEventKind.KeyDown or MacroEventKind.KeyUp
-            ? $"{item.Delay,6} ms   {action}"
-            : $"{item.Delay,6} ms   {action}   ({item.X}, {item.Y})";
+        return $"{item.Delay,6} ms   {action}";
     }
 
     private static string KeyName(int virtualKey)

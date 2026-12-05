@@ -1,10 +1,12 @@
 using System.Diagnostics;
+using System.Drawing;
 using System.Runtime.InteropServices;
 
 namespace Nudge;
 
 internal enum MacroEventKind
 {
+    Move,
     MouseDown,
     MouseUp,
     Wheel,
@@ -35,6 +37,7 @@ internal sealed class MacroEngine
     private const int WM_MBUTTONDOWN = 0x0207;
     private const int WM_MBUTTONUP = 0x0208;
     private const int WM_MOUSEWHEEL = 0x020A;
+    private const int WM_MOUSEMOVE = 0x0200;
 
     private const int WM_KEYDOWN = 0x0100;
     private const int WM_KEYUP = 0x0101;
@@ -89,6 +92,7 @@ internal sealed class MacroEngine
 
     private readonly Stopwatch _clock = new();
     private long _lastTick;
+    private long _lastMoveTick;
 
     private Thread? _playThread;
     private volatile bool _stopPlayback;
@@ -97,6 +101,9 @@ internal sealed class MacroEngine
 
     public bool IsRecording { get; private set; }
     public bool IsPlaying { get; private set; }
+
+    /// <summary>Zona (pantalla) cuyos clics no se graban, p. ej. la ventana de Nudge.</summary>
+    public Rectangle IgnoreRect { get; set; } = Rectangle.Empty;
 
     /// <summary>Tecla del atajo global que no debe grabarse.</summary>
     public uint IgnoreVirtualKey { get; set; }
@@ -113,6 +120,7 @@ internal sealed class MacroEngine
         Events.Clear();
         _clock.Restart();
         _lastTick = 0;
+        _lastMoveTick = 0;
 
         _mouseProc = MouseHook;
         _keyboardProc = KeyboardHook;
@@ -226,6 +234,10 @@ internal sealed class MacroEngine
     {
         switch (item.Kind)
         {
+            case MacroEventKind.Move:
+                Native.MoveTo(item.X, item.Y);
+                break;
+
             case MacroEventKind.MouseDown:
                 Native.MoveTo(item.X, item.Y);
                 Thread.Sleep(5);
@@ -262,6 +274,7 @@ internal sealed class MacroEngine
 
             MacroEventKind? kind = message switch
             {
+                WM_MOUSEMOVE => MacroEventKind.Move,
                 WM_LBUTTONDOWN => MacroEventKind.MouseDown,
                 WM_LBUTTONUP => MacroEventKind.MouseUp,
                 WM_RBUTTONDOWN => MacroEventKind.MouseDown,
@@ -275,9 +288,19 @@ internal sealed class MacroEngine
             if (kind is not null)
             {
                 var info = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
+                var point = new Point(info.pt.X, info.pt.Y);
 
-                if ((info.flags & 1) == 0)
+                if ((info.flags & 1) == 0 && !IgnoreRect.Contains(point))
                 {
+                    if (kind == MacroEventKind.Move)
+                    {
+                        long now = _clock.ElapsedMilliseconds;
+                        if (now - _lastMoveTick < 15)
+                            return CallNextHookEx(IntPtr.Zero, nCode, wParam, lParam);
+
+                        _lastMoveTick = now;
+                    }
+
                     var button = message is WM_RBUTTONDOWN or WM_RBUTTONUP
                         ? MouseButton.Right
                         : message is WM_MBUTTONDOWN or WM_MBUTTONUP
