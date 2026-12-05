@@ -20,7 +20,8 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - **Acerca de**: créditos, licencia y cómo contribuir.
 - **Atajo global configurable** (por defecto **F6**) para iniciar/detener, incluso minimizado.
 - **Tema claro u oscuro**, con detección automática del tema de Windows.
-- **Barra de título personalizada** con logo, versión y controles propios (minimizar/cerrar).
+- **Barra de título personalizada** con logo, versión y controles propios (minimizar/cerrar), arrastrable.
+- **Interfaz redimensionable** arrastrando el vértice inferior derecho (tamaño mínimo 920×676).
 - **Perfil automático**: carga el último perfil usado al abrir y lo mantiene sincronizado al cerrar.
 - **Icono de bandeja adaptado**: N a 16–24 px y logo completo a 32+ px.
 - Se minimiza a la bandeja del sistema.
