@@ -97,6 +97,21 @@ internal static class Native
     [DllImport("user32.dll", SetLastError = true)]
     private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern uint RegisterWindowMessage(string lpString);
+
+    [DllImport("user32.dll")]
+    private static extern bool PostMessage(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
+
+    /// <summary>Mensaje propio para que una segunda copia pida abrir la ventana existente.</summary>
+    public static readonly int ShowExistingMessage = (int)RegisterWindowMessage("Nudge.ShowExistingWindow");
+
+    public static void BroadcastShowExisting()
+    {
+        if (ShowExistingMessage == 0) return;
+        PostMessage(new IntPtr(0xFFFF), (uint)ShowExistingMessage, IntPtr.Zero, IntPtr.Zero);
+    }
+
     public static bool TryGetCursor(out POINT point) => GetCursorPos(out point);
 
     public static void MoveCursor(int x, int y) => SetCursorPos(x, y);

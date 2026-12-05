@@ -1264,6 +1264,12 @@ internal sealed partial class MainForm : Form
             }
         }
 
+        if (m.Msg == Native.ShowExistingMessage)
+        {
+            RestoreFromTray();
+            return;
+        }
+
         base.WndProc(ref m);
     }
 
