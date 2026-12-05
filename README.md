@@ -91,6 +91,14 @@ Requiere el SDK de .NET 10.
 
 El ejecutable portable queda en `dist/Nudge.exe`.
 
+## Tests
+
+```powershell
+dotnet test tests/Nudge.Tests/Nudge.Tests.csproj
+```
+
+Cubren la integridad de las 12 traducciones, comparación de color, tiempos de macros, colocación de la ventana en pantalla, migración del tema y serialización de ajustes.
+
 ## Estructura
 
 | Archivo | Contenido |
@@ -109,9 +117,15 @@ El ejecutable portable queda en `dist/Nudge.exe`.
 | `Models.cs` | Ajustes, perfiles y diálogo de nombre |
 | `Native.cs` | `SendInput`, teclado, cursor y atajo global |
 | `Theme.cs` | Paletas del modo claro y oscuro |
+| `ThemeModeResolver.cs` | Claro/oscuro/automático y migración del tema |
+| `WindowPlacement.cs` | Mantiene la ventana visible dentro de la pantalla |
+| `ColorMatch.cs` | Comparación de color con tolerancia |
+| `MacroTiming.cs` | Retardos de macros según la velocidad |
+| `Log.cs` | Registro de errores en AppData |
 | `SelectorButton.cs` | Selectores desplegables temáticos |
 | `Localization.cs` | Carga de traducciones embebidas |
 | `Localization/*.json` | Cadenas por idioma |
+| `tests/Nudge.Tests` | Pruebas automáticas (xUnit) |
 
 ## Alcance
 

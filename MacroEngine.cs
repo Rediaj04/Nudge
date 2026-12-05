@@ -195,7 +195,7 @@ internal sealed class MacroEngine
         {
             var snapshot = Events.ToArray();
             int loops = loopCount <= 0 ? int.MaxValue : loopCount;
-            double factor = Math.Clamp(speed, 0.1, 5.0);
+            double factor = MacroTiming.ClampSpeed(speed);
 
             for (int loop = 0; loop < loops && !_stopPlayback; loop++)
             {
@@ -203,7 +203,7 @@ internal sealed class MacroEngine
                 {
                     if (_stopPlayback) break;
 
-                    int delay = (int)(item.Delay / factor);
+                    int delay = MacroTiming.ScaleDelay(item.Delay, factor);
                     if (delay > 0)
                         SleepInterruptible(delay);
 

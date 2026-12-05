@@ -21,6 +21,9 @@ jobs:
       - name: Build
         run: dotnet build -c Release --nologo
 
+      - name: Test
+        run: dotnet test tests/Nudge.Tests/Nudge.Tests.csproj -c Release --nologo
+
       - name: Publish portable exe
         run: ./build.ps1
 

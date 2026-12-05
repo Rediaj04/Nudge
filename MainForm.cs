@@ -102,11 +102,8 @@ internal sealed partial class MainForm : Form
         _settings = AppSettingsStore.Load();
 
         int savedMode = _settings.ThemeMode;
-        _themeMode = savedMode is >= 0 and <= 2
-            ? savedMode
-            : (AppSettingsStore.Exists ? (_settings.Dark ? 1 : 0) : 2);
-
-        _dark = _themeMode == 2 ? SystemPrefersDark() : _themeMode == 1;
+        _themeMode = ThemeModeResolver.Resolve(savedMode, AppSettingsStore.Exists, _settings.Dark);
+        _dark = ThemeModeResolver.IsDark(_themeMode, SystemPrefersDark);
         Theme.Dark = _dark;
 
         _appIcon = LoadAppIcon();
@@ -740,7 +737,7 @@ internal sealed partial class MainForm : Form
 
     private void OnUserPreferenceChanged(object sender, Microsoft.Win32.UserPreferenceChangedEventArgs e)
     {
-        if (_themeMode != 2 || IsDisposed) return;
+        if (_themeMode != ThemeModeResolver.Auto || IsDisposed) return;
 
         try
         {
@@ -754,7 +751,7 @@ internal sealed partial class MainForm : Form
 
     private void SyncSystemTheme()
     {
-        if (_themeMode != 2 || IsDisposed) return;
+        if (_themeMode != ThemeModeResolver.Auto || IsDisposed) return;
 
         bool dark = SystemPrefersDark();
         if (dark == _dark) return;
@@ -1180,7 +1177,7 @@ internal sealed partial class MainForm : Form
             if (_loading) return;
 
             _themeMode = _themeButton.SelectedIndex;
-            _dark = _themeMode == 2 ? SystemPrefersDark() : _themeMode == 1;
+            _dark = ThemeModeResolver.IsDark(_themeMode, SystemPrefersDark);
             Theme.Dark = _dark;
             ApplyTheme();
         };
@@ -1512,12 +1509,11 @@ internal sealed partial class MainForm : Form
         }
 
         var area = screen.WorkingArea;
-        int x = Math.Clamp(wanted.X, area.Left - size.Width + 160, area.Right - 160);
-        int y = Math.Clamp(wanted.Y, area.Top, area.Bottom - 60);
+        var location = WindowPlacement.ClampToArea(wanted.Location, size, area);
 
         StartPosition = FormStartPosition.Manual;
         Size = size;
-        Location = new Point(x, y);
+        Location = location;
     }
 
     private ClickSettings CaptureClickSettings() => new()

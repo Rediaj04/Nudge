@@ -115,10 +115,6 @@ internal sealed class ColorEngine
             var buffer = new byte[bytes];
             Marshal.Copy(data.Scan0, buffer, 0, bytes);
 
-            int targetR = Target.R;
-            int targetG = Target.G;
-            int targetB = Target.B;
-
             for (int y = 0; y < bitmap.Height; y++)
             {
                 int row = y * stride;
@@ -130,9 +126,7 @@ internal sealed class ColorEngine
                     int green = buffer[index + 1];
                     int red = buffer[index + 2];
 
-                    if (Math.Abs(red - targetR) <= Tolerance
-                        && Math.Abs(green - targetG) <= Tolerance
-                        && Math.Abs(blue - targetB) <= Tolerance)
+                    if (ColorMatch.IsMatch(red, green, blue, Target, Tolerance))
                     {
                         return new Point(x, y);
                     }
