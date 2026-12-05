@@ -23,19 +23,19 @@ internal sealed class ToastForm : Form
         ShowInTaskbar = false;
         BackColor = Theme.Card;
         DoubleBuffered = true;
-        ClientSize = new Size(400, 120);
-        Font = new Font("Segoe UI", 9.75f);
+        ClientSize = new Size(320, 86);
+        Font = new Font("Segoe UI", 9f);
 
         var area = Screen.FromPoint(Cursor.Position).WorkingArea;
-        Location = new Point(area.Right - Width - 16, area.Bottom - Height - 16);
+        Location = new Point(area.Right - Width - 12, area.Bottom - Height - 12);
 
         if (logo is not null)
         {
             var icon = new PictureBox
             {
                 Image = logo,
-                Location = new Point(16, 16),
-                Size = new Size(56, 56),
+                Location = new Point(12, 24),
+                Size = new Size(38, 38),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = Color.Transparent,
                 Cursor = Cursors.Hand,
@@ -47,10 +47,10 @@ internal sealed class ToastForm : Form
         var titleLabel = new Label
         {
             Text = title,
-            Font = new Font("Segoe UI", 11f, FontStyle.Bold),
+            Font = new Font("Segoe UI", 10f, FontStyle.Bold),
             ForeColor = Theme.Text,
             AutoSize = true,
-            Location = new Point(84, 14),
+            Location = new Point(60, 13),
             Cursor = Cursors.Hand,
         };
         titleLabel.Click += Open;
@@ -60,9 +60,9 @@ internal sealed class ToastForm : Form
         {
             Text = message,
             ForeColor = Theme.Text,
-            Location = new Point(84, 38),
-            Size = new Size(292, 56),
-            Font = new Font("Segoe UI", 9f),
+            Location = new Point(60, 33),
+            Size = new Size(234, 44),
+            Font = new Font("Segoe UI", 8.25f),
             Cursor = Cursors.Hand,
         };
         messageLabel.Click += Open;
@@ -71,12 +71,12 @@ internal sealed class ToastForm : Form
         var close = new Button
         {
             Text = "×",
-            Location = new Point(Width - 36, 8),
-            Size = new Size(26, 26),
+            Location = new Point(294, 5),
+            Size = new Size(20, 20),
             FlatStyle = FlatStyle.Flat,
             ForeColor = Theme.Muted,
             BackColor = Theme.Card,
-            Font = new Font("Segoe UI", 10f),
+            Font = new Font("Segoe UI", 9f),
             TabStop = false,
             Cursor = Cursors.Hand,
         };
