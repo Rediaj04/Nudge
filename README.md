@@ -34,7 +34,7 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 
 ### Clic
 1. Ajusta el intervalo, el botón y el tipo (simple, doble, triple o mantener).
-2. Para varios puntos: pulsa **Añadir (3 s)**, mueve el cursor y espera la cuenta atrás.
+2. Para varios puntos: usa **Añadir con clic** y haz clic en el lugar, o **Añadir (3 s)** y espera la cuenta atrás. Se harán clic en orden.
 3. Cambia el atajo pulsando el botón del atajo y luego la combinación.
 4. Pulsa **INICIAR** o el atajo global para empezar o detener.
 
@@ -45,7 +45,7 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 
 ### Color
 1. Elige la zona con **Seleccionar zona** (arrastra en pantalla) o **Pantalla completa**.
-2. Pulsa **Tomar color (3 s)** y coloca el cursor sobre el color objetivo.
+2. Pulsa **Elegir color**, haz clic sobre el color que quieras tomar (Esc cancela).
 3. Ajusta la tolerancia y el intervalo de escaneo.
 4. Pulsa **INICIAR**; hará clic en la primera coincidencia.
 
