@@ -8,6 +8,7 @@ internal sealed class ColorPickerForm : Form
 {
     private Bitmap? _screen;
     private Point _cursor = new(-1, -1);
+    private Rectangle _hintArea = Rectangle.Empty;
 
     public Color SelectedColor { get; private set; }
 
@@ -33,6 +34,13 @@ internal sealed class ColorPickerForm : Form
             graphics.CopyFromScreen(Bounds.Left, Bounds.Top, 0, 0, Bounds.Size);
 
         _cursor = PointToClient(Cursor.Position);
+
+        var monitor = Screen.FromPoint(Cursor.Position);
+        _hintArea = new Rectangle(
+            monitor.Bounds.X - Bounds.Left,
+            monitor.Bounds.Y - Bounds.Top,
+            monitor.Bounds.Width,
+            monitor.Bounds.Height);
 
         Activate();
         Focus();
@@ -85,7 +93,17 @@ internal sealed class ColorPickerForm : Form
 
         int width = size.Width + 28;
         int height = size.Height + 16;
-        var bar = new Rectangle((ClientSize.Width - width) / 2, 18, width, height);
+
+        var area = _hintArea.IsEmpty ? ClientRectangle : _hintArea;
+        int x = area.Left + (area.Width - width) / 2;
+        int y = area.Top + 18;
+
+        if (x + width > area.Right - 8)
+            x = Math.Max(area.Left + 8, area.Right - width - 8);
+        if (x < area.Left + 8)
+            x = area.Left + 8;
+
+        var bar = new Rectangle(x, y, width, height);
 
         using (var background = new SolidBrush(Color.FromArgb(210, 15, 23, 42)))
             graphics.FillRectangle(background, bar);
