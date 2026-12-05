@@ -9,9 +9,17 @@ namespace Nudge;
 internal sealed partial class MainForm : Form
 {
     private const int HotkeyId = 0xB001;
+    private const int WM_NCLBUTTONDOWN = 0xA1;
+    private const int HTCAPTION = 0x2;
 
     [DllImport("dwmapi.dll", PreserveSig = true)]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    [DllImport("user32.dll")]
+    private static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
 
     private readonly ClickerEngine _engine = new();
     private readonly MacroEngine _macro = new();
@@ -27,9 +35,13 @@ internal sealed partial class MainForm : Form
     private ProfileStore _profiles = ProfileStore.Load();
 
     // --- shell -------------------------------------------------------
+    private Panel _shell = null!;
     private Panel _sidebar = null!;
     private Panel _content = null!;
+    private Panel _titleBar = null!;
     private Panel _pageHost = null!;
+    private Button _minimizeBtn = null!;
+    private Button _closeBtn = null!;
     private Label _pageTitle = null!;
     private Label _pageSubtitle = null!;
     private Label _statusLabel = null!;
@@ -92,12 +104,14 @@ internal sealed partial class MainForm : Form
 
         Text = "Nudge";
         StartPosition = FormStartPosition.CenterScreen;
-        FormBorderStyle = FormBorderStyle.FixedSingle;
+        FormBorderStyle = FormBorderStyle.None;
         MaximizeBox = false;
         KeyPreview = true;
         AutoScaleMode = AutoScaleMode.Dpi;
-        ClientSize = new Size(920, 640);
-        BackColor = Theme.Back;
+        ClientSize = new Size(920, 676);
+        Padding = new Padding(1);
+        BackColor = Theme.Border;
+        DoubleBuffered = true;
         Font = new Font("Segoe UI", 9.75f);
         Icon = _appIcon;
 
@@ -117,6 +131,7 @@ internal sealed partial class MainForm : Form
 
         ApplyLanguage(_languageCode);
         ApplySettings(_settings);
+        ApplyStartupProfile();
         ApplyTheme();
         ShowPage(0);
         SetStatus(L.T("status.ready"));
@@ -126,13 +141,21 @@ internal sealed partial class MainForm : Form
 
     private void BuildShell()
     {
+        _shell = new Panel
+        {
+            Dock = DockStyle.Fill,
+            Tag = "shell",
+            BackColor = Theme.Back,
+        };
+        Controls.Add(_shell);
+
         _content = new Panel
         {
             Dock = DockStyle.Fill,
             Tag = "content",
             BackColor = Theme.Back,
         };
-        Controls.Add(_content);
+        _shell.Controls.Add(_content);
 
         _sidebar = new Panel
         {
@@ -141,42 +164,79 @@ internal sealed partial class MainForm : Form
             Tag = "sidebar",
             BackColor = Theme.Card,
         };
-        Controls.Add(_sidebar);
+        _shell.Controls.Add(_sidebar);
 
-        var brand = new Label
+        _titleBar = new Panel
         {
-            Text = "Nudge",
-            Font = new Font("Segoe UI", 20f, FontStyle.Bold),
-            ForeColor = Theme.Text,
-            AutoSize = true,
-            Location = new Point(70, 10),
+            Dock = DockStyle.Top,
+            Height = 36,
+            Tag = "titlebar",
+            BackColor = Theme.Card,
         };
-        _sidebar.Controls.Add(brand);
+        Controls.Add(_titleBar);
 
         if (_brandImage is not null)
         {
             var logo = new PictureBox
             {
                 Image = _brandImage,
-                Location = new Point(16, 8),
-                Size = new Size(46, 46),
+                Location = new Point(12, 6),
+                Size = new Size(24, 24),
                 SizeMode = PictureBoxSizeMode.Zoom,
                 BackColor = Color.Transparent,
             };
-            _sidebar.Controls.Add(logo);
+            logo.MouseDown += BeginWindowDrag;
+            _titleBar.Controls.Add(logo);
         }
 
-        var subtitle = new Label
+        var brand = new Label
         {
-            Text = string.Empty,
+            Text = "Nudge",
+            Font = new Font("Segoe UI", 12f, FontStyle.Bold),
+            ForeColor = Theme.Text,
+            AutoSize = true,
+            Location = new Point(44, 7),
+        };
+        brand.MouseDown += BeginWindowDrag;
+        _titleBar.Controls.Add(brand);
+
+        var titleVersion = new Label
+        {
+            Text = "v" + VersionText,
             Tag = "muted",
-            Font = new Font("Segoe UI", 9f),
+            Font = new Font("Segoe UI", 8f),
             ForeColor = Theme.Muted,
             AutoSize = true,
-            Location = new Point(72, 44),
+            Location = new Point(112, 14),
         };
-        _sidebar.Controls.Add(subtitle);
-        _sidebarSubtitle = subtitle;
+        titleVersion.MouseDown += BeginWindowDrag;
+        _titleBar.Controls.Add(titleVersion);
+
+        var windowButtons = new FlowLayoutPanel
+        {
+            Dock = DockStyle.Right,
+            Width = 80,
+            Height = 36,
+            FlowDirection = FlowDirection.RightToLeft,
+            WrapContents = false,
+            BackColor = Theme.Card,
+            Tag = "titlebar",
+        };
+        _closeBtn = NewTitleButton("×", true);
+        _minimizeBtn = NewTitleButton("—", false);
+        windowButtons.Controls.Add(_closeBtn);
+        windowButtons.Controls.Add(_minimizeBtn);
+        _titleBar.Controls.Add(windowButtons);
+
+        _closeBtn.Click += (_, _) => Close();
+        _minimizeBtn.Click += (_, _) => WindowState = FormWindowState.Minimized;
+
+        _titleBar.MouseDown += BeginWindowDrag;
+        _titleBar.Paint += (_, e) =>
+        {
+            using var pen = new Pen(Theme.Border);
+            e.Graphics.DrawLine(pen, 0, _titleBar.Height - 1, _titleBar.Width, _titleBar.Height - 1);
+        };
 
         var navKeys = new[] { "nav.click", "nav.macros", "nav.color", "nav.profiles", "nav.about" };
         _navButtons = new Button[navKeys.Length];
@@ -187,7 +247,7 @@ internal sealed partial class MainForm : Form
             var button = new Button
             {
                 Text = string.Empty,
-                Location = new Point(14, 84 + i * 44),
+                Location = new Point(14, 16 + i * 44),
                 Size = new Size(172, 38),
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleLeft,
@@ -246,17 +306,6 @@ internal sealed partial class MainForm : Form
         };
         _sidebar.Controls.Add(_themeCheck);
 
-        var version = new Label
-        {
-            Text = "v" + VersionText,
-            Tag = "muted",
-            Location = new Point(18, 618),
-            AutoSize = true,
-            ForeColor = Theme.Muted,
-            Font = new Font("Segoe UI", 8f),
-        };
-        _sidebar.Controls.Add(version);
-
         _pageTitle = new Label
         {
             Text = string.Empty,
@@ -296,7 +345,6 @@ internal sealed partial class MainForm : Form
         _content.Controls.Add(_pageHost);
     }
 
-    private Label _sidebarSubtitle = null!;
 
     // ------------------------------------------------------------ click page
 
@@ -503,7 +551,7 @@ internal sealed partial class MainForm : Form
 
         _pageTitle.Text = L.T(_pageTitleKeys[index]);
         _pageSubtitle.Text = L.T(_pageSubtitleKeys[index]);
-        _sidebarSubtitle.Text = L.T("subtitle");
+
 
         ApplyTheme();
     }
@@ -552,7 +600,7 @@ internal sealed partial class MainForm : Form
         L.SetLanguage(code);
         _languageCode = L.Current;
 
-        _sidebarSubtitle.Text = L.T("subtitle");
+
         _themeCheck.Text = L.T("theme.dark");
         _limitCheck.Text = L.T("repeat.limit");
         _clicksLabel.Text = L.T("repeat.clicks");
@@ -625,7 +673,7 @@ internal sealed partial class MainForm : Form
 
     private void ApplyTheme()
     {
-        BackColor = Theme.Back;
+        BackColor = Theme.Border;
         StyleControl(this);
 
         _startBtn.BackColor = _engine.IsRunning ? Theme.Stop : Theme.Accent;
@@ -645,7 +693,7 @@ internal sealed partial class MainForm : Form
         }
 
         Invalidate(true);
-        ApplyTitleBarTheme();
+        ApplyWindowChrome();
     }
 
     private static IEnumerable<SelectorButton> AllSelectors(Control parent)
@@ -669,7 +717,7 @@ internal sealed partial class MainForm : Form
                 case Panel panel:
                     panel.BackColor = (panel.Tag as string) switch
                     {
-                        "page" or "content" => Theme.Back,
+                        "page" or "content" or "shell" => Theme.Back,
                         "divider" => Theme.Border,
                         "swatch" => panel.BackColor,
                         _ => Theme.Card,
@@ -723,6 +771,14 @@ internal sealed partial class MainForm : Form
                     {
                         button.BackColor = Theme.Accent;
                         button.ForeColor = Color.White;
+                    }
+                    else if (TagIs(button, "titlebutton") || TagIs(button, "closebutton"))
+                    {
+                        bool close = TagIs(button, "closebutton");
+                        button.BackColor = Theme.Card;
+                        button.ForeColor = Theme.Text;
+                        button.FlatAppearance.BorderSize = 0;
+                        button.FlatAppearance.MouseOverBackColor = close ? Theme.Stop : Theme.Hover;
                     }
                     else
                     {
@@ -1108,7 +1164,7 @@ internal sealed partial class MainForm : Form
 
         _hotkeyBusy = !RegisterCurrentHotkey();
         UpdateHotkeyUi();
-        ApplyTitleBarTheme();
+        ApplyWindowChrome();
     }
 
     protected override void OnHandleDestroyed(EventArgs e)
@@ -1220,6 +1276,19 @@ internal sealed partial class MainForm : Form
         _settings.Click = CaptureClickSettings();
         _settings.Macro = _macro.Events.ToList();
         _settings.Color = CaptureColorSettings();
+        _settings.LastProfile = _activeProfile;
+
+        if (_activeProfile is not null)
+        {
+            var active = _profiles.Profiles.Find(p => p.Name == _activeProfile);
+            if (active is not null)
+            {
+                active.Click = CaptureClickSettings();
+                active.Macro = _macro.Events.ToList();
+                active.Color = CaptureColorSettings();
+                _profiles.Save();
+            }
+        }
 
         AppSettingsStore.Save(_settings);
     }
@@ -1242,23 +1311,61 @@ internal sealed partial class MainForm : Form
 
     private static string VersionText => Application.ProductVersion.Split('+')[0];
 
-    private void ApplyTitleBarTheme()
+    private void ApplyWindowChrome()
     {
         if (!IsHandleCreated) return;
 
-        int dark = Theme.Dark ? 1 : 0;
+        int corner = 2;
+        DwmSetWindowAttribute(Handle, 33, ref corner, sizeof(int)); // DWMWA_WINDOW_CORNER_PREFERENCE
 
-        // Windows 10 20H1+ / Windows 11; fallback al atributo antiguo.
-        if (DwmSetWindowAttribute(Handle, 20, ref dark, sizeof(int)) != 0)
-            DwmSetWindowAttribute(Handle, 19, ref dark, sizeof(int));
+        int border = ColorRef(Theme.Border);
+        DwmSetWindowAttribute(Handle, 34, ref border, sizeof(int)); // DWMWA_BORDER_COLOR
+    }
 
-        int caption = Theme.Dark ? ColorRef(Theme.Back) : -1;
-        int text = Theme.Dark ? ColorRef(Color.FromArgb(226, 232, 240)) : -1;
-        int border = Theme.Dark ? ColorRef(Theme.Border) : -1;
+    private static Button NewTitleButton(string glyph, bool close)
+    {
+        var button = new Button
+        {
+            Text = glyph,
+            Size = new Size(40, 36),
+            Margin = Padding.Empty,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 12f),
+            ForeColor = Theme.Text,
+            BackColor = Theme.Card,
+            TabStop = false,
+            Tag = close ? "closebutton" : "titlebutton",
+            Cursor = Cursors.Hand,
+        };
 
-        DwmSetWindowAttribute(Handle, 35, ref caption, sizeof(int)); // DWMWA_CAPTION_COLOR
-        DwmSetWindowAttribute(Handle, 36, ref text, sizeof(int));    // DWMWA_TEXT_COLOR
-        DwmSetWindowAttribute(Handle, 34, ref border, sizeof(int));  // DWMWA_BORDER_COLOR
+        button.FlatAppearance.BorderSize = 0;
+        button.FlatAppearance.MouseOverBackColor = close ? Theme.Stop : Theme.Hover;
+
+        if (close)
+        {
+            button.MouseEnter += (_, _) => button.ForeColor = Color.White;
+            button.MouseLeave += (_, _) => button.ForeColor = Theme.Text;
+        }
+
+        return button;
+    }
+
+    private void BeginWindowDrag(object? sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Left) return;
+
+        ReleaseCapture();
+        SendMessage(Handle, WM_NCLBUTTONDOWN, (IntPtr)HTCAPTION, IntPtr.Zero);
+    }
+
+    protected override CreateParams CreateParams
+    {
+        get
+        {
+            var parameters = base.CreateParams;
+            parameters.ClassStyle |= 0x00020000; // CS_DROPSHADOW
+            return parameters;
+        }
     }
 
     private static int ColorRef(Color color) => color.R | (color.G << 8) | (color.B << 16);

@@ -141,6 +141,11 @@ internal sealed partial class MainForm
         var profile = SelectedProfile();
         if (profile is null) return;
 
+        ApplyProfile(profile, true);
+    }
+
+    private void ApplyProfile(Profile profile, bool announce)
+    {
         ApplyClickSettings(profile.Click);
         RefreshPoints();
 
@@ -153,7 +158,19 @@ internal sealed partial class MainForm
 
         _activeProfile = profile.Name;
         RefreshProfiles();
-        SetStatus(L.T("profiles.loaded", profile.Name));
+
+        if (announce)
+            SetStatus(L.T("profiles.loaded", profile.Name));
+    }
+
+    private void ApplyStartupProfile()
+    {
+        if (string.IsNullOrWhiteSpace(_settings.LastProfile)) return;
+
+        var profile = _profiles.Profiles.Find(p => p.Name == _settings.LastProfile);
+        if (profile is null) return;
+
+        ApplyProfile(profile, false);
     }
 
     private void DeleteSelectedProfile()
