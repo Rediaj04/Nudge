@@ -121,7 +121,7 @@
   "about.created": "Erstellt von {0}.",
   "about.thanks": "Danke an die Open-Source-Community und die als Referenz genutzten Projekte: OP Auto Clicker, KenanSab, Infinite-Autoclicker, EC-Autoclicker und QuadClicker.",
   "about.contribute": "Eine Idee oder einen Fehler gefunden? Öffne ein Issue oder einen Pull Request auf GitHub. Du kannst dem Repository auch einen Stern geben.",
-  "about.license": "Lizenz: persönliche Nutzung. Der Quellcode ist auf GitHub verfügbar.",
+  "about.license": "Lizenz: MIT. Frei nutzbar und veränderbar, solange die Nennung von Rediaj04 erhalten bleibt. Danke!",
   "about.repo": "Repository öffnen",
   "about.issues": "Vorschläge und Fehler"
 }

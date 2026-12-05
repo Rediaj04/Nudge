@@ -121,7 +121,7 @@
   "about.created": "Создано {0}.",
   "about.thanks": "Спасибо open-source сообществу и проектам, использованным как референс: OP Auto Clicker, KenanSab, Infinite-Autoclicker, EC-Autoclicker и QuadClicker.",
   "about.contribute": "Есть идея или нашли ошибку? Откройте issue или pull request на GitHub. Также можно поставить звезду репозиторию.",
-  "about.license": "Лицензия: личное использование. Исходный код доступен на GitHub.",
+  "about.license": "Лицензия: MIT. Можно свободно использовать и изменять, сохраняя указание автора Rediaj04. Спасибо!",
   "about.repo": "Открыть репозиторий",
   "about.issues": "Предложения и ошибки"
 }

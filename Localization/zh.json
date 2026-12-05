@@ -121,7 +121,7 @@
   "about.created": "由 {0} 创建。",
   "about.thanks": "感谢开源社区以及作为参考的项目：OP Auto Clicker、KenanSab、Infinite-Autoclicker、EC-Autoclicker 和 QuadClicker。",
   "about.contribute": "有想法或发现 bug？在 GitHub 上提交 issue 或 pull request。也可以给仓库点个星。",
-  "about.license": "许可：个人使用。源代码可在 GitHub 获取。",
+  "about.license": "许可：MIT。可自由使用和修改，请保留对 Rediaj04 的署名。谢谢！",
   "about.repo": "打开仓库",
   "about.issues": "建议与问题"
 }

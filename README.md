@@ -133,4 +133,4 @@ Nudge automatiza acciones localmente. No incluye ocultamiento ante antivirus ni 
 
 ## Licencia
 
-Uso personal.
+MIT © 2026 Rediaj04. Puedes usar, modificar y compartir el proyecto libremente, siempre que mantengas el aviso de copyright y la licencia. Si te sirve, menciona el proyecto con un enlace al repo. ¡Gracias!

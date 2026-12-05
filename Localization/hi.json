@@ -121,7 +121,7 @@
   "about.created": "{0} द्वारा बनाया गया।",
   "about.thanks": "ओपन-सोर्स समुदाय और संदर्भ के रूप में उपयोग किए गए प्रोजेक्ट्स का धन्यवाद: OP Auto Clicker, KenanSab, Infinite-Autoclicker, EC-Autoclicker और QuadClicker।",
   "about.contribute": "कोई आइडिया है या बग मिला? GitHub पर issue या pull request खोलें। आप रिपॉज़िटरी को स्टार भी दे सकते हैं।",
-  "about.license": "लाइसेंस: व्यक्तिगत उपयोग। सोर्स कोड GitHub पर उपलब्ध है।",
+  "about.license": "लाइसेंस: MIT। Rediaj04 का श्रेय बनाए रखते हुए इसे स्वतंत्र रूप से उपयोग और संशोधित कर सकते हैं। धन्यवाद!",
   "about.repo": "रिपॉज़िटरी खोलें",
   "about.issues": "सुझाव और बग"
 }

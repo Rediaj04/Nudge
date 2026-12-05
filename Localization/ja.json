@@ -121,7 +121,7 @@
   "about.created": "作成者: {0}",
   "about.thanks": "オープンソースコミュニティと参考にしたプロジェクトに感謝します: OP Auto Clicker、KenanSab、Infinite-Autoclicker、EC-Autoclicker、QuadClicker。",
   "about.contribute": "アイデアやバグがありましたか？ GitHub で issue または pull request を作成してください。リポジトリにスターを付けることもできます。",
-  "about.license": "ライセンス: 個人利用。ソースコードは GitHub で公開されています。",
+  "about.license": "ライセンス: MIT。Rediaj04 のクレジットを保持すれば自由に使用・改変できます。ありがとう！",
   "about.repo": "リポジトリを開く",
   "about.issues": "提案とバグ"
 }

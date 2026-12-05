@@ -121,7 +121,7 @@
   "about.created": "أنشأه {0}.",
   "about.thanks": "شكرًا لمجتمع المصادر المفتوحة والمشاريع التي استُخدمت كمرجع: OP Auto Clicker وKenanSab وInfinite-Autoclicker وEC-Autoclicker وQuadClicker.",
   "about.contribute": "لديك فكرة أو وجدت خطأ؟ افتح issue أو pull request على GitHub. يمكنك أيضًا إضافة نجمة للمستودع.",
-  "about.license": "الترخيص: استخدام شخصي. الكود المصدري متاح على GitHub.",
+  "about.license": "الترخيص: MIT. يمكنك الاستخدام والتعديل بحرية مع الحفاظ على الإسناد إلى Rediaj04. شكرًا!",
   "about.repo": "فتح المستودع",
   "about.issues": "الاقتراحات والأخطاء"
 }
