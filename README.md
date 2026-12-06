@@ -21,7 +21,7 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 - Botón izquierdo, derecho o medio; clic simple, doble, triple o **mantener pulsado**.
 - Repeticiones ilimitadas o limitadas a un número de clics.
 - **Múltiples puntos de clic**: añade los que quieras y se recorren en orden. Sin puntos, hace clic donde esté el cursor.
-- **Grabador de macros**: graba movimientos, clics y teclado; los reproduce con velocidad y repeticiones. Los clics sobre la ventana de Nudge no se graban.
+- **Grabador de macros**: graba movimientos, clics y teclado; los reproduce con velocidad, repeticiones o **bucle infinito**. Incluye **cuenta atrás de 3 s**, **exportar/importar** (`.nudge` o JSON), **progreso en vivo** y **parada de emergencia** con Pausa o ScrollLock.
 - **Clic por color continuo**: elige una zona, un color y una tolerancia; escanea y hace clic cada vez que aparece (o se detiene al encontrar).
 - **Perfiles**: guarda y carga configuraciones completas (clic, macro, color y puntos).
 - **Modos simultáneos**: clic, macros y color pueden ejecutarse a la vez.
@@ -64,9 +64,11 @@ Tiene cuatro páginas: **Clic**, **Macros**, **Color** y **Perfiles**.
 4. Pulsa **INICIAR** o el atajo global para empezar o detener.
 
 ### Macros
-1. Pulsa **Grabar** y haz las acciones que quieras registrar: se guardan movimientos, clics y teclas.
-2. Pulsa **Detener** (el botón de parada o el mismo botón de grabar) para terminar. Los clics sobre la ventana de Nudge se ignoran.
-3. Ajusta repeticiones y velocidad y pulsa **Reproducir**.
+1. Pulsa **Grabar** para empezar al instante o **Grabar (3 s)** para tener tiempo de cambiar a la ventana objetivo.
+2. Pulsa **Detener** para terminar. Los clics sobre la ventana de Nudge se ignoran.
+3. Ajusta repeticiones (o marca **∞**), velocidad y pulsa **Reproducir**. Verás una insignia con la vuelta actual y el progreso.
+4. Usa **Exportar** e **Importar** para guardar la macro en `.nudge` o JSON y compartirla.
+5. **Pausa** o **ScrollLock** detienen todo al instante, incluso durante una grabación o reproducción.
 
 ### Color
 1. Elige la zona con **Seleccionar zona** (arrastra en pantalla) o **Pantalla completa**.
@@ -120,6 +122,9 @@ Abre un [issue](https://github.com/Rediaj04/Nudge/issues) o un pull request. Si 
 | `MainForm.About.cs` | Página de créditos y contribución |
 | `ClickerEngine.cs` | Motor de clics (simple/doble/triple/hold y puntos) |
 | `MacroEngine.cs` | Hooks globales y reproducción de macros |
+| `MacroFile.cs` | Exportar/importar macros (`.nudge` o JSON) |
+| `MacroTimeline.cs` | Duración estimada y progreso de macros |
+| `MacroActivityBadge.cs` | Indicador animado de grabación/reproducción |
 | `ColorEngine.cs` | Captura y búsqueda de color en pantalla |
 | `ColorPickerForm.cs` | Cuentagotas a pantalla completa |
 | `PointPickerForm.cs` | Selector de punto a pantalla completa |

@@ -12,6 +12,10 @@ internal sealed partial class MainForm : Form
     internal static bool RestartRequested { get; private set; }
 
     private const int HotkeyId = 0xB001;
+    private const int EmergencyHotkeyId = 0xB002;
+    private const int EmergencyHotkeyId2 = 0xB003;
+    private const int VkPause = 0x13;
+    private const int VkScrollLock = 0x91;
     private const int WM_NCLBUTTONDOWN = 0xA1;
     private const int HTCAPTION = 0x2;
 
@@ -43,6 +47,7 @@ internal sealed partial class MainForm : Form
     private Panel _sidebar = null!;
     private Panel _content = null!;
     private Panel _titleBar = null!;
+    private MacroActivityBadge _macroBadge = null!;
     private Panel _pageHost = null!;
     private Button _minimizeBtn = null!;
     private Button _closeBtn = null!;
@@ -247,6 +252,14 @@ internal sealed partial class MainForm : Form
         windowButtons.Controls.Add(_closeBtn);
         windowButtons.Controls.Add(_minimizeBtn);
         _titleBar.Controls.Add(windowButtons);
+
+        _macroBadge = new MacroActivityBadge
+        {
+            Location = new Point(530, 5),
+            Anchor = AnchorStyles.Top | AnchorStyles.Right,
+        };
+        _macroBadge.MouseDown += BeginWindowDrag;
+        _titleBar.Controls.Add(_macroBadge);
 
         _closeBtn.Click += (_, _) => Close();
         _minimizeBtn.Click += (_, _) => WindowState = FormWindowState.Minimized;
@@ -1343,6 +1356,8 @@ internal sealed partial class MainForm : Form
         base.OnHandleCreated(e);
 
         _hotkeyBusy = !RegisterCurrentHotkey();
+        Native.RegisterGlobalHotkey(Handle, EmergencyHotkeyId, 0, VkPause);
+        Native.RegisterGlobalHotkey(Handle, EmergencyHotkeyId2, 0, VkScrollLock);
         UpdateHotkeyUi();
         ApplyWindowChrome();
     }
@@ -1350,18 +1365,31 @@ internal sealed partial class MainForm : Form
     protected override void OnHandleDestroyed(EventArgs e)
     {
         Native.UnregisterGlobalHotkey(Handle, HotkeyId);
+        Native.UnregisterGlobalHotkey(Handle, EmergencyHotkeyId);
+        Native.UnregisterGlobalHotkey(Handle, EmergencyHotkeyId2);
         base.OnHandleDestroyed(e);
     }
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == Native.WM_HOTKEY && m.WParam.ToInt32() == HotkeyId)
+        if (m.Msg == Native.WM_HOTKEY)
         {
-            long now = Environment.TickCount64;
-            if (now - _lastHotkeyTick > 300)
+            int id = m.WParam.ToInt32();
+
+            if (id == EmergencyHotkeyId || id == EmergencyHotkeyId2)
             {
-                _lastHotkeyTick = now;
-                ToggleActivePage();
+                EmergencyStopAll();
+                return;
+            }
+
+            if (id == HotkeyId)
+            {
+                long now = Environment.TickCount64;
+                if (now - _lastHotkeyTick > 300)
+                {
+                    _lastHotkeyTick = now;
+                    ToggleActivePage();
+                }
             }
         }
 
@@ -1372,6 +1400,29 @@ internal sealed partial class MainForm : Form
         }
 
         base.WndProc(ref m);
+    }
+
+    private void EmergencyStopAll()
+    {
+        bool active = _macroCountdownActive
+            || _macro.IsRecording
+            || _macro.IsPlaying
+            || _engine.IsRunning
+            || _color.IsRunning;
+
+        if (!active) return;
+
+        CancelMacroCountdown();
+        if (_macro.IsRecording) _macro.StopRecording();
+        if (_macro.IsPlaying) _macro.StopPlayback();
+        _engine.Stop();
+        _color.Stop();
+
+        _macroUiTimer.Stop();
+        _macroBadge.HideState();
+        _macroStatusLabel.Text = L.T("macro.emergencyStopped");
+        SetStatus(L.T("macro.emergencyStopped"));
+        UpdateMacroButtons();
     }
 
     protected override void OnShown(EventArgs e)

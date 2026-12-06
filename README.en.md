@@ -21,7 +21,7 @@ It has four pages: **Click**, **Macros**, **Color** and **Profiles**.
 - Left, right or middle button; single, double, triple click or **hold**.
 - Unlimited repeats or limited to a number of clicks.
 - **Multiple click points**: add as many as you want and they are played in order. Without points, it clicks wherever the cursor is.
-- **Macro recorder**: records movement, clicks and keyboard; plays them back with adjustable speed and repeats. Clicks on the Nudge window are ignored.
+- **Macro recorder**: records movement, clicks and keyboard; plays them back with speed, repeats or **infinite loop**. Includes a **3 s countdown**, **export/import** (`.nudge` or JSON), **live progress** and an **emergency stop** with Pause or ScrollLock.
 - **Continuous color click**: choose a region, a color and a tolerance; scans and clicks whenever the color appears (or stops when found).
 - **Profiles**: save and load complete configurations (click, macro, color and points).
 - **Simultaneous modes**: click, macros and color can run at the same time.
@@ -64,9 +64,11 @@ It has four pages: **Click**, **Macros**, **Color** and **Profiles**.
 4. Press **START** or the global hotkey to start or stop.
 
 ### Macros
-1. Press **Record** and perform the actions you want to capture: movement, clicks and keys are saved.
-2. Press **Stop** (the stop button or the same record button) to finish. Clicks on the Nudge window are ignored.
-3. Adjust repeats and speed, then press **Play**.
+1. Press **Record** to start immediately or **Record (3 s)** to have time to switch to the target window.
+2. Press **Stop** to finish. Clicks on the Nudge window are ignored.
+3. Adjust repeats (or check **∞**), speed and press **Play**. A badge shows the current loop and progress.
+4. Use **Export** and **Import** to save the macro as `.nudge` or JSON and share it.
+5. **Pause** or **ScrollLock** stop everything instantly, even during recording or playback.
 
 ### Color
 1. Choose the region with **Select region** (drag on screen) or **Full screen**.
@@ -120,6 +122,9 @@ Open an [issue](https://github.com/Rediaj04/Nudge/issues) or a pull request. If 
 | `MainForm.About.cs` | Credits and contribution page |
 | `ClickerEngine.cs` | Click engine (single/double/triple/hold and points) |
 | `MacroEngine.cs` | Global hooks and macro playback |
+| `MacroFile.cs` | Export/import macros (`.nudge` or JSON) |
+| `MacroTimeline.cs` | Estimated duration and macro progress |
+| `MacroActivityBadge.cs` | Animated recording/playback badge |
 | `ColorEngine.cs` | Screen capture and color search |
 | `ColorPickerForm.cs` | Full-screen eyedropper |
 | `PointPickerForm.cs` | Full-screen point picker |

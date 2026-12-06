@@ -24,6 +24,16 @@ internal sealed class MacroEvent
     public MouseButton Button { get; set; }
 }
 
+internal sealed class MacroProgress
+{
+    public int Loop { get; init; }
+    public int TotalLoops { get; init; }
+    public int EventIndex { get; init; }
+    public int EventCount { get; init; }
+    public double Progress { get; init; }
+    public TimeSpan Remaining { get; init; }
+}
+
 /// <summary>Graba eventos globales de ratón/teclado y los reproduce.</summary>
 internal sealed class MacroEngine
 {
@@ -111,6 +121,7 @@ internal sealed class MacroEngine
     public event Action? EventsChanged;
     public event Action? RecordingStopped;
     public event Action? PlaybackStopped;
+    public event Action<MacroProgress>? Progress;
     public event Action<string>? Status;
 
     public bool StartRecording()
@@ -194,22 +205,44 @@ internal sealed class MacroEngine
         try
         {
             var snapshot = Events.ToArray();
-            int loops = loopCount <= 0 ? int.MaxValue : loopCount;
-            double factor = MacroTiming.ClampSpeed(speed);
+            if (snapshot.Length == 0) return;
 
-            for (int loop = 0; loop < loops && !_stopPlayback; loop++)
+            int totalLoops = loopCount <= 0 ? 0 : loopCount; // 0 = infinito
+            long loopMs = MacroTimeline.EstimateLoopMs(snapshot, speed);
+            var clock = Stopwatch.StartNew();
+            long loopStartedAt = 0;
+            long lastReport = -100;
+            int loop = 1;
+
+            while ((totalLoops == 0 || loop <= totalLoops) && !_stopPlayback)
             {
-                foreach (var item in snapshot)
+                ReportProgress(loop, totalLoops, 0, snapshot.Length, 0, loopMs);
+
+                for (int index = 0; index < snapshot.Length; index++)
                 {
                     if (_stopPlayback) break;
 
-                    int delay = MacroTiming.ScaleDelay(item.Delay, factor);
+                    var item = snapshot[index];
+                    int delay = MacroTiming.ScaleDelay(item.Delay, speed);
                     if (delay > 0)
                         SleepInterruptible(delay);
 
                     if (_stopPlayback) break;
                     Send(item);
+
+                    long elapsed = clock.ElapsedMilliseconds - loopStartedAt;
+                    if (elapsed - lastReport >= 100)
+                    {
+                        lastReport = elapsed;
+                        ReportProgress(loop, totalLoops, index + 1, snapshot.Length, elapsed, loopMs);
+                    }
                 }
+
+                if (_stopPlayback) break;
+
+                loopStartedAt = clock.ElapsedMilliseconds;
+                lastReport = -100;
+                loop++;
             }
         }
         finally
@@ -217,6 +250,25 @@ internal sealed class MacroEngine
             IsPlaying = false;
             PlaybackStopped?.Invoke();
         }
+    }
+
+    private void ReportProgress(int loop, int totalLoops, int eventIndex, int eventCount, long elapsed, long loopMs)
+    {
+        double progress = loopMs <= 0 ? 1 : Math.Clamp((double)elapsed / loopMs, 0, 1);
+        long remaining = Math.Max(0, loopMs - elapsed);
+
+        if (totalLoops > 0)
+            remaining += (long)Math.Max(0, totalLoops - loop) * loopMs;
+
+        Progress?.Invoke(new MacroProgress
+        {
+            Loop = loop,
+            TotalLoops = totalLoops,
+            EventIndex = eventIndex,
+            EventCount = eventCount,
+            Progress = progress,
+            Remaining = TimeSpan.FromMilliseconds(remaining),
+        });
     }
 
     private void SleepInterruptible(int milliseconds)
